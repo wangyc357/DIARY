@@ -1,0 +1,364 @@
+11-27 11:35:24 - INFO - Total budgets for clients: [8.0, 8.0, 8.0, 12.0, 12.0, 12.0, 12.0, 16.0, 16.0, 16.0]
+11-27 11:39:13 - INFO - The initial noise_multiplier: [43.125, 43.125, 43.125, 35.46875, 35.46875, 35.46875, 35.46875, 31.09375, 31.09375, 31.09375]
+11-27 11:39:13 - INFO - ----- Group  0 Round   0 -----
+11-27 11:39:13 - INFO - group 0 selected clients:[4, 7, 5, 1, 2, 0, 8, 3, 6, 9]
+11-27 11:39:16 - INFO - group 0 remaining_budget: [11.848998846290874, 15.84945602890856, 11.848998846290874, 7.8484268376931405, 7.8484268376931405, 7.8484268376931405, 15.84945602890856, 11.848998846290874, 11.848998846290874, 15.84945602890856]
+11-27 11:39:16 - INFO - Group 0 training average loss: 2.231
+11-27 11:39:16 - INFO - Group 0 testing accuracy: 10.00%, loss: 3.654
+11-27 11:39:18 - INFO - Group 0 attack accuracy: 90.00%
+11-27 11:39:18 - INFO - ----- Group  0 Round   1 -----
+11-27 11:39:18 - INFO - group 0 selected clients:[3, 8, 7, 0, 9, 1, 4, 5, 2, 6]
+11-27 11:39:21 - INFO - group 0 remaining_budget: [11.907761081438062, 15.908207986211245, 15.908207986211245, 7.907202184178113, 15.908207986211245, 7.907202184178113, 11.907761081438062, 11.907761081438062, 7.907202184178113, 11.907761081438062]
+11-27 11:39:21 - INFO - Group 0 training average loss: 3.022
+11-27 11:39:21 - INFO - Group 0 testing accuracy: 10.00%, loss: 4.127
+11-27 11:39:22 - INFO - Group 0 attack accuracy: 90.00%
+11-27 11:39:22 - INFO - ----- Group  0 Round   2 -----
+11-27 11:39:22 - INFO - group 0 selected clients:[2, 0, 3, 8, 7, 5, 6, 4, 1, 9]
+11-27 11:39:25 - INFO - group 0 remaining_budget: [7.933332453271767, 7.933332453271767, 11.933850912217952, 15.934265646668345, 15.934265646668345, 11.933850912217952, 11.933850912217952, 11.933850912217952, 7.933332453271767, 15.934265646668345]
+11-27 11:39:25 - INFO - Group 0 training average loss: 2.922
+11-27 11:39:26 - INFO - Group 0 testing accuracy: 15.41%, loss: 2.174
+11-27 11:39:27 - INFO - Group 0 attack accuracy: 88.41%
+11-27 11:39:27 - INFO - ----- Group  0 Round   3 -----
+11-27 11:39:27 - INFO - group 0 selected clients:[2, 3, 0, 1, 6, 7, 8, 9, 4, 5]
+11-27 11:39:30 - INFO - group 0 remaining_budget: [7.948087370000639, 11.948568717197281, 7.948087370000639, 7.948087370000639, 11.948568717197281, 15.948953882955147, 15.948953882955147, 15.948953882955147, 11.948568717197281, 11.948568717197281]
+11-27 11:39:30 - INFO - Group 0 training average loss: 1.944
+11-27 11:39:30 - INFO - Group 0 testing accuracy: 50.82%, loss: 1.538
+11-27 11:39:32 - INFO - Group 0 attack accuracy: 0.52%
+11-27 11:39:32 - INFO - ----- Group  0 Round   4 -----
+11-27 11:39:32 - INFO - group 0 selected clients:[4, 8, 6, 5, 2, 3, 0, 1, 7, 9]
+11-27 11:39:34 - INFO - group 0 remaining_budget: [11.916018618948504, 15.916739028684164, 11.916018618948504, 11.916018618948504, 7.957559257150991, 11.916018618948504, 7.957559257150991, 7.957559257150991, 15.916739028684164, 15.916739028684164]
+11-27 11:39:35 - INFO - Group 0 training average loss: 1.832
+11-27 11:39:35 - INFO - Group 0 testing accuracy: 54.45%, loss: 1.378
+11-27 11:39:36 - INFO - Group 0 attack accuracy: 0.00%
+11-27 11:39:36 - INFO - ----- Group  0 Round   5 -----
+11-27 11:39:36 - INFO - group 0 selected clients:[5, 0, 3, 7, 2, 1, 8, 9, 6, 4]
+11-27 11:39:39 - INFO - group 0 remaining_budget: [11.893722827126803, 7.928300965815337, 11.893722827126803, 15.85965406095338, 7.928300965815337, 7.928300965815337, 15.85965406095338, 15.85965406095338, 11.893722827126803, 11.893722827126803]
+11-27 11:39:39 - INFO - Group 0 training average loss: 1.853
+11-27 11:39:39 - INFO - Group 0 testing accuracy: 32.56%, loss: 2.288
+11-27 11:39:41 - INFO - Group 0 attack accuracy: 78.54%
+11-27 11:39:41 - INFO - ----- Group  0 Round   6 -----
+11-27 11:39:41 - INFO - group 0 selected clients:[2, 9, 3, 5, 6, 0, 4, 7, 8, 1]
+11-27 11:39:44 - INFO - group 0 remaining_budget: [7.906997886652628, 15.788055971760155, 11.87760332027638, 11.87760332027638, 11.87760332027638, 7.906997886652628, 11.87760332027638, 15.788055971760155, 15.788055971760155, 7.906997886652628]
+11-27 11:39:44 - INFO - Group 0 training average loss: 1.990
+11-27 11:39:44 - INFO - Group 0 testing accuracy: 11.16%, loss: 4.246
+11-27 11:39:45 - INFO - Group 0 attack accuracy: 90.00%
+11-27 11:39:45 - INFO - ----- Group  0 Round   7 -----
+11-27 11:39:45 - INFO - group 0 selected clients:[8, 4, 7, 3, 0, 1, 6, 5, 9, 2]
+11-27 11:39:48 - INFO - group 0 remaining_budget: [15.734030321003953, 11.811678063772149, 15.734030321003953, 11.811678063772149, 7.890857762859246, 7.890857762859246, 11.811678063772149, 11.811678063772149, 15.734030321003953, 7.890857762859246]
+11-27 11:39:48 - INFO - Group 0 training average loss: 2.494
+11-27 11:39:49 - INFO - Group 0 testing accuracy: 53.65%, loss: 1.322
+11-27 11:39:50 - INFO - Group 0 attack accuracy: 62.02%
+11-27 11:39:50 - INFO - ----- Group  0 Round   8 -----
+11-27 11:39:50 - INFO - group 0 selected clients:[0, 8, 2, 9, 1, 7, 3, 5, 6, 4]
+11-27 11:39:53 - INFO - group 0 remaining_budget: [7.853905349967689, 15.66833406683645, 7.853905349967689, 15.66833406683645, 7.853905349967689, 15.66833406683645, 11.736183795436393, 11.736183795436393, 11.736183795436393, 11.736183795436393]
+11-27 11:39:53 - INFO - Group 0 training average loss: 1.267
+11-27 11:39:53 - INFO - Group 0 testing accuracy: 64.99%, loss: 1.036
+11-27 11:39:54 - INFO - Group 0 attack accuracy: 0.23%
+11-27 11:39:54 - INFO - ----- Group  0 Round   9 -----
+11-27 11:39:54 - INFO - group 0 selected clients:[5, 3, 6, 9, 4, 7, 8, 1, 2, 0]
+11-27 11:39:57 - INFO - group 0 remaining_budget: [11.697330930858126, 11.697330930858126, 11.697330930858126, 15.594577046435404, 11.697330930858126, 15.594577046435404, 15.594577046435404, 7.802266041956108, 7.802266041956108, 7.802266041956108]
+11-27 11:39:57 - INFO - Group 0 training average loss: 1.623
+11-27 11:39:58 - INFO - Group 0 testing accuracy: 67.35%, loss: 0.931
+11-27 11:39:59 - INFO - Group 0 attack accuracy: 11.69%
+11-27 11:39:59 - INFO - ----- Group  0 Round  10 -----
+11-27 11:39:59 - INFO - group 0 selected clients:[9, 4, 3, 6, 5, 0, 1, 8, 7, 2]
+11-27 11:40:02 - INFO - group 0 remaining_budget: [15.495707661620525, 11.62633392252089, 11.62633392252089, 11.62633392252089, 11.62633392252089, 7.759941180180932, 7.759941180180932, 15.495707661620525, 15.495707661620525, 7.759941180180932]
+11-27 11:40:02 - INFO - Group 0 training average loss: 1.471
+11-27 11:40:02 - INFO - Group 0 testing accuracy: 53.93%, loss: 1.695
+11-27 11:40:04 - INFO - Group 0 attack accuracy: 62.96%
+11-27 11:40:04 - INFO - ----- Group  0 Round  11 -----
+11-27 11:40:04 - INFO - group 0 selected clients:[1, 3, 4, 9, 7, 2, 0, 6, 5, 8]
+11-27 11:40:06 - INFO - group 0 remaining_budget: [7.724692623324042, 11.549321101122791, 11.549321101122791, 15.413732172545508, 15.413732172545508, 7.724692623324042, 7.724692623324042, 11.549321101122791, 11.549321101122791, 15.413732172545508]
+11-27 11:40:07 - INFO - Group 0 training average loss: 1.571
+11-27 11:40:07 - INFO - Group 0 testing accuracy: 68.93%, loss: 0.940
+11-27 11:40:08 - INFO - Group 0 attack accuracy: 30.70%
+11-27 11:40:08 - INFO - ----- Group  0 Round  12 -----
+11-27 11:40:08 - INFO - group 0 selected clients:[5, 8, 0, 3, 9, 4, 1, 2, 7, 6]
+11-27 11:40:11 - INFO - group 0 remaining_budget: [11.484426643428565, 15.328487972699445, 7.66104785221058, 11.484426643428565, 15.328487972699445, 11.484426643428565, 7.66104785221058, 7.66104785221058, 15.328487972699445, 11.484426643428565]
+11-27 11:40:11 - INFO - Group 0 training average loss: 1.260
+11-27 11:40:11 - INFO - Group 0 testing accuracy: 71.41%, loss: 0.821
+11-27 11:40:13 - INFO - Group 0 attack accuracy: 10.99%
+11-27 11:40:13 - INFO - ----- Group  0 Round  13 -----
+11-27 11:40:13 - INFO - group 0 selected clients:[2, 9, 8, 5, 1, 4, 7, 6, 3, 0]
+11-27 11:40:16 - INFO - group 0 remaining_budget: [7.606606271617739, 15.225635152731888, 15.225635152731888, 11.39826748183031, 7.606606271617739, 11.39826748183031, 15.225635152731888, 11.39826748183031, 11.39826748183031, 7.606606271617739]
+11-27 11:40:16 - INFO - Group 0 training average loss: 1.400
+11-27 11:40:16 - INFO - Group 0 testing accuracy: 71.49%, loss: 0.812
+11-27 11:40:17 - INFO - Group 0 attack accuracy: 23.04%
+11-27 11:40:17 - INFO - ----- Group  0 Round  14 -----
+11-27 11:40:17 - INFO - group 0 selected clients:[3, 5, 7, 4, 8, 1, 2, 9, 0, 6]
+11-27 11:40:20 - INFO - group 0 remaining_budget: [11.309630800556375, 11.309630800556375, 15.108911337580842, 11.309630800556375, 15.108911337580842, 7.544897515205297, 7.544897515205297, 15.108911337580842, 7.544897515205297, 11.309630800556375]
+11-27 11:40:20 - INFO - Group 0 training average loss: 1.305
+11-27 11:40:20 - INFO - Group 0 testing accuracy: 56.22%, loss: 1.796
+11-27 11:40:22 - INFO - Group 0 attack accuracy: 79.25%
+11-27 11:40:22 - INFO - ----- Group  0 Round  15 -----
+11-27 11:40:22 - INFO - group 0 selected clients:[8, 7, 5, 0, 9, 2, 3, 1, 6, 4]
+11-27 11:40:25 - INFO - group 0 remaining_budget: [14.99436783923812, 14.99436783923812, 11.232551615167118, 7.4910993087061, 14.99436783923812, 7.4910993087061, 11.232551615167118, 7.4910993087061, 11.232551615167118, 11.232551615167118]
+11-27 11:40:25 - INFO - Group 0 training average loss: 1.590
+11-27 11:40:25 - INFO - Group 0 testing accuracy: 47.84%, loss: 2.165
+11-27 11:40:26 - INFO - Group 0 attack accuracy: 87.22%
+11-27 11:40:26 - INFO - ----- Group  0 Round  16 -----
+11-27 11:40:26 - INFO - group 0 selected clients:[7, 8, 4, 0, 3, 6, 9, 1, 2, 5]
+11-27 11:40:29 - INFO - group 0 remaining_budget: [14.881747788348115, 14.881747788348115, 11.139725350862342, 7.430912258648174, 11.139725350862342, 11.139725350862342, 14.881747788348115, 7.430912258648174, 7.430912258648174, 11.139725350862342]
+11-27 11:40:29 - INFO - Group 0 training average loss: 1.509
+11-27 11:40:30 - INFO - Group 0 testing accuracy: 66.90%, loss: 1.035
+11-27 11:40:31 - INFO - Group 0 attack accuracy: 75.09%
+11-27 11:40:31 - INFO - ----- Group  0 Round  17 -----
+11-27 11:40:31 - INFO - group 0 selected clients:[3, 7, 5, 9, 6, 4, 2, 1, 8, 0]
+11-27 11:40:34 - INFO - group 0 remaining_budget: [11.045855931343596, 14.75913973552193, 11.045855931343596, 14.75913973552193, 11.045855931343596, 11.045855931343596, 7.365459419258461, 7.365459419258461, 14.75913973552193, 7.365459419258461]
+11-27 11:40:34 - INFO - Group 0 training average loss: 1.061
+11-27 11:40:34 - INFO - Group 0 testing accuracy: 72.91%, loss: 0.809
+11-27 11:40:36 - INFO - Group 0 attack accuracy: 43.90%
+11-27 11:40:36 - INFO - ----- Group  0 Round  18 -----
+11-27 11:40:36 - INFO - group 0 selected clients:[0, 7, 5, 9, 8, 1, 3, 4, 2, 6]
+11-27 11:40:39 - INFO - group 0 remaining_budget: [7.295630951783932, 14.628309850788947, 10.951195540861793, 14.628309850788947, 14.628309850788947, 7.295630951783932, 10.951195540861793, 10.951195540861793, 7.295630951783932, 10.951195540861793]
+11-27 11:40:39 - INFO - Group 0 training average loss: 1.277
+11-27 11:40:39 - INFO - Group 0 testing accuracy: 70.33%, loss: 1.227
+11-27 11:40:41 - INFO - Group 0 attack accuracy: 3.37%
+11-27 11:40:41 - INFO - ----- Group  0 Round  19 -----
+11-27 11:40:41 - INFO - group 0 selected clients:[3, 4, 0, 1, 9, 8, 7, 5, 6, 2]
+11-27 11:40:44 - INFO - group 0 remaining_budget: [10.855944392968862, 10.855944392968862, 7.222141034316033, 7.222141034316033, 14.501153499431151, 14.501153499431151, 14.501153499431151, 10.855944392968862, 10.855944392968862, 7.222141034316033]
+11-27 11:40:44 - INFO - Group 0 training average loss: 2.250
+11-27 11:40:44 - INFO - Group 0 testing accuracy: 72.12%, loss: 0.955
+11-27 11:40:45 - INFO - Group 0 attack accuracy: 43.23%
+11-27 11:40:45 - INFO - ----- Group  0 Round  20 -----
+11-27 11:40:45 - INFO - group 0 selected clients:[5, 9, 4, 6, 3, 0, 8, 7, 1, 2]
+11-27 11:40:48 - INFO - group 0 remaining_budget: [10.739939460686532, 14.357326060970227, 10.739939460686532, 10.739939460686532, 10.739939460686532, 7.145568904225483, 14.357326060970227, 14.357326060970227, 7.145568904225483, 7.145568904225483]
+11-27 11:40:48 - INFO - Group 0 training average loss: 1.520
+11-27 11:40:49 - INFO - Group 0 testing accuracy: 67.96%, loss: 1.222
+11-27 11:40:50 - INFO - Group 0 attack accuracy: 73.13%
+11-27 11:40:50 - INFO - ----- Group  0 Round  21 -----
+11-27 11:40:50 - INFO - group 0 selected clients:[7, 9, 8, 6, 2, 0, 1, 5, 3, 4]
+11-27 11:40:53 - INFO - group 0 remaining_budget: [14.208816948025337, 14.208816948025337, 14.208816948025337, 10.625564766199174, 7.066388959368725, 7.066388959368725, 7.066388959368725, 10.625564766199174, 10.625564766199174, 10.625564766199174]
+11-27 11:40:53 - INFO - Group 0 training average loss: 1.384
+11-27 11:40:54 - INFO - Group 0 testing accuracy: 63.55%, loss: 1.337
+11-27 11:40:55 - INFO - Group 0 attack accuracy: 81.66%
+11-27 11:40:55 - INFO - ----- Group  0 Round  22 -----
+11-27 11:40:55 - INFO - group 0 selected clients:[4, 1, 7, 2, 9, 8, 0, 5, 6, 3]
+11-27 11:40:58 - INFO - group 0 remaining_budget: [10.503438684260813, 6.994479216856752, 14.065430409920863, 6.994479216856752, 14.065430409920863, 14.065430409920863, 6.994479216856752, 10.503438684260813, 10.503438684260813, 10.503438684260813]
+11-27 11:40:58 - INFO - Group 0 training average loss: 1.262
+11-27 11:40:58 - INFO - Group 0 testing accuracy: 73.34%, loss: 0.816
+11-27 11:41:00 - INFO - Group 0 attack accuracy: 47.36%
+11-27 11:41:00 - INFO - ----- Group  0 Round  23 -----
+11-27 11:41:00 - INFO - group 0 selected clients:[7, 8, 4, 6, 0, 9, 3, 2, 5, 1]
+11-27 11:41:03 - INFO - group 0 remaining_budget: [13.90068098017493, 13.90068098017493, 10.383486777582723, 10.383486777582723, 6.910784800572864, 13.90068098017493, 10.383486777582723, 6.910784800572864, 10.383486777582723, 6.910784800572864]
+11-27 11:41:03 - INFO - Group 0 training average loss: 1.265
+11-27 11:41:03 - INFO - Group 0 testing accuracy: 73.28%, loss: 0.892
+11-27 11:41:05 - INFO - Group 0 attack accuracy: 29.58%
+11-27 11:41:05 - INFO - ----- Group  0 Round  24 -----
+11-27 11:41:05 - INFO - group 0 selected clients:[5, 2, 7, 3, 8, 0, 4, 9, 1, 6]
+11-27 11:41:08 - INFO - group 0 remaining_budget: [10.26550853811563, 6.816807358618698, 13.75048988595624, 10.26550853811563, 13.75048988595624, 6.816807358618698, 10.26550853811563, 13.75048988595624, 6.816807358618698, 10.26550853811563]
+11-27 11:41:08 - INFO - Group 0 training average loss: 1.466
+11-27 11:41:08 - INFO - Group 0 testing accuracy: 73.67%, loss: 0.853
+11-27 11:41:10 - INFO - Group 0 attack accuracy: 53.95%
+11-27 11:41:10 - INFO - ----- Group  0 Round  25 -----
+11-27 11:41:10 - INFO - group 0 selected clients:[5, 6, 0, 8, 9, 4, 1, 7, 2, 3]
+11-27 11:41:13 - INFO - group 0 remaining_budget: [10.133098587694072, 10.133098587694072, 6.7305225439797525, 13.565593843387592, 13.565593843387592, 10.133098587694072, 6.7305225439797525, 13.565593843387592, 6.7305225439797525, 10.133098587694072]
+11-27 11:41:13 - INFO - Group 0 training average loss: 1.275
+11-27 11:41:13 - INFO - Group 0 testing accuracy: 70.85%, loss: 1.150
+11-27 11:41:15 - INFO - Group 0 attack accuracy: 65.79%
+11-27 11:41:15 - INFO - ----- Group  0 Round  26 -----
+11-27 11:41:15 - INFO - group 0 selected clients:[3, 0, 4, 9, 2, 7, 1, 6, 5, 8]
+11-27 11:41:19 - INFO - group 0 remaining_budget: [10.003617618775333, 6.643050118147608, 10.003617618775333, 13.40353142136642, 6.643050118147608, 13.40353142136642, 6.643050118147608, 10.003617618775333, 10.003617618775333, 13.40353142136642]
+11-27 11:41:19 - INFO - Group 0 training average loss: 1.275
+11-27 11:41:19 - INFO - Group 0 testing accuracy: 66.44%, loss: 1.383
+11-27 11:41:21 - INFO - Group 0 attack accuracy: 79.84%
+11-27 11:41:21 - INFO - ----- Group  0 Round  27 -----
+11-27 11:41:21 - INFO - group 0 selected clients:[3, 9, 8, 0, 4, 1, 2, 7, 5, 6]
+11-27 11:41:24 - INFO - group 0 remaining_budget: [9.869299117392254, 13.21785500186857, 13.21785500186857, 6.546828397874033, 9.869299117392254, 6.546828397874033, 6.546828397874033, 13.21785500186857, 9.869299117392254, 9.869299117392254]
+11-27 11:41:24 - INFO - Group 0 training average loss: 1.195
+11-27 11:41:25 - INFO - Group 0 testing accuracy: 76.58%, loss: 0.692
+11-27 11:41:26 - INFO - Group 0 attack accuracy: 51.40%
+11-27 11:41:26 - INFO - ----- Group  0 Round  28 -----
+11-27 11:41:26 - INFO - group 0 selected clients:[6, 1, 5, 8, 0, 2, 7, 4, 9, 3]
+11-27 11:41:30 - INFO - group 0 remaining_budget: [9.723513666744939, 6.450289483452256, 9.723513666744939, 13.046542375224886, 6.450289483452256, 6.450289483452256, 13.046542375224886, 9.723513666744939, 13.046542375224886, 9.723513666744939]
+11-27 11:41:30 - INFO - Group 0 training average loss: 1.078
+11-27 11:41:31 - INFO - Group 0 testing accuracy: 76.30%, loss: 0.736
+11-27 11:41:32 - INFO - Group 0 attack accuracy: 43.53%
+11-27 11:41:32 - INFO - ----- Group  0 Round  29 -----
+11-27 11:41:32 - INFO - group 0 selected clients:[9, 8, 1, 0, 5, 4, 7, 2, 6, 3]
+11-27 11:41:36 - INFO - group 0 remaining_budget: [12.847377335245751, 12.847377335245751, 6.346312359540312, 6.346312359540312, 9.581488980630168, 9.581488980630168, 12.847377335245751, 6.346312359540312, 9.581488980630168, 9.581488980630168]
+11-27 11:41:36 - INFO - Group 0 training average loss: 1.206
+11-27 11:41:36 - INFO - Group 0 testing accuracy: 77.05%, loss: 0.716
+11-27 11:41:38 - INFO - Group 0 attack accuracy: 46.22%
+11-27 11:41:38 - INFO - ----- Group  0 Round  30 -----
+11-27 11:41:38 - INFO - group 0 selected clients:[9, 1, 4, 3, 5, 2, 6, 7, 0, 8]
+11-27 11:41:42 - INFO - group 0 remaining_budget: [12.656161028467757, 6.242634074483569, 9.4294439187097, 9.4294439187097, 9.4294439187097, 6.242634074483569, 9.4294439187097, 12.656161028467757, 6.242634074483569, 12.656161028467757]
+11-27 11:41:42 - INFO - Group 0 training average loss: 1.191
+11-27 11:41:42 - INFO - Group 0 testing accuracy: 74.19%, loss: 0.866
+11-27 11:41:43 - INFO - Group 0 attack accuracy: 70.97%
+11-27 11:41:43 - INFO - ----- Group  0 Round  31 -----
+11-27 11:41:43 - INFO - group 0 selected clients:[8, 0, 9, 7, 5, 4, 2, 3, 6, 1]
+11-27 11:41:47 - INFO - group 0 remaining_budget: [12.453185761252353, 6.145977938547837, 12.453185761252353, 12.453185761252353, 9.274951692760304, 9.274951692760304, 6.145977938547837, 9.274951692760304, 9.274951692760304, 6.145977938547837]
+11-27 11:41:47 - INFO - Group 0 training average loss: 1.132
+11-27 11:41:48 - INFO - Group 0 testing accuracy: 71.22%, loss: 1.075
+11-27 11:41:49 - INFO - Group 0 attack accuracy: 83.94%
+11-27 11:41:49 - INFO - ----- Group  0 Round  32 -----
+11-27 11:41:49 - INFO - group 0 selected clients:[3, 1, 5, 6, 2, 7, 4, 0, 8, 9]
+11-27 11:41:53 - INFO - group 0 remaining_budget: [9.124607226678565, 6.042698733251441, 9.124607226678565, 9.124607226678565, 6.042698733251441, 12.245837346919238, 9.124607226678565, 6.042698733251441, 12.245837346919238, 12.245837346919238]
+11-27 11:41:53 - INFO - Group 0 training average loss: 1.058
+11-27 11:41:53 - INFO - Group 0 testing accuracy: 72.80%, loss: 0.893
+11-27 11:41:55 - INFO - Group 0 attack accuracy: 85.75%
+11-27 11:41:55 - INFO - ----- Group  0 Round  33 -----
+11-27 11:41:55 - INFO - group 0 selected clients:[7, 8, 0, 9, 2, 1, 6, 5, 4, 3]
+11-27 11:41:59 - INFO - group 0 remaining_budget: [12.034635274076777, 12.034635274076777, 5.927143857229067, 12.034635274076777, 5.927143857229067, 5.927143857229067, 8.959801016909982, 8.959801016909982, 8.959801016909982, 8.959801016909982]
+11-27 11:41:59 - INFO - Group 0 training average loss: 0.858
+11-27 11:42:00 - INFO - Group 0 testing accuracy: 78.12%, loss: 0.666
+11-27 11:42:01 - INFO - Group 0 attack accuracy: 68.66%
+11-27 11:42:01 - INFO - ----- Group  0 Round  34 -----
+11-27 11:42:01 - INFO - group 0 selected clients:[3, 8, 0, 6, 9, 1, 7, 5, 2, 4]
+11-27 11:42:06 - INFO - group 0 remaining_budget: [8.787833854398917, 11.808554024378758, 5.8126782743413115, 8.787833854398917, 11.808554024378758, 5.8126782743413115, 11.808554024378758, 8.787833854398917, 5.8126782743413115, 8.787833854398917]
+11-27 11:42:06 - INFO - Group 0 training average loss: 0.943
+11-27 11:42:06 - INFO - Group 0 testing accuracy: 76.06%, loss: 0.812
+11-27 11:42:08 - INFO - Group 0 attack accuracy: 49.06%
+11-27 11:42:08 - INFO - ----- Group  0 Round  35 -----
+11-27 11:42:08 - INFO - group 0 selected clients:[2, 7, 9, 8, 5, 3, 1, 0, 4, 6]
+11-27 11:42:12 - INFO - group 0 remaining_budget: [5.705169026456767, 11.585749161468533, 11.585749161468533, 11.585749161468533, 8.620867491051715, 8.620867491051715, 5.705169026456767, 5.705169026456767, 8.620867491051715, 8.620867491051715]
+11-27 11:42:12 - INFO - Group 0 training average loss: 1.241
+11-27 11:42:13 - INFO - Group 0 testing accuracy: 78.26%, loss: 0.696
+11-27 11:42:14 - INFO - Group 0 attack accuracy: 73.31%
+11-27 11:42:14 - INFO - ----- Group  0 Round  36 -----
+11-27 11:42:14 - INFO - group 0 selected clients:[7, 2, 4, 9, 1, 8, 3, 6, 5, 0]
+11-27 11:42:19 - INFO - group 0 remaining_budget: [11.360624591348019, 5.586770252356963, 8.447405498514485, 11.360624591348019, 5.586770252356963, 11.360624591348019, 8.447405498514485, 8.447405498514485, 8.447405498514485, 5.586770252356963]
+11-27 11:42:19 - INFO - Group 0 training average loss: 1.009
+11-27 11:42:19 - INFO - Group 0 testing accuracy: 74.67%, loss: 0.824
+11-27 11:42:21 - INFO - Group 0 attack accuracy: 82.63%
+11-27 11:42:21 - INFO - ----- Group  0 Round  37 -----
+11-27 11:42:21 - INFO - group 0 selected clients:[4, 1, 2, 6, 3, 7, 5, 0, 8, 9]
+11-27 11:42:26 - INFO - group 0 remaining_budget: [8.268062714481498, 5.464023984811373, 5.464023984811373, 8.268062714481498, 8.268062714481498, 11.117742396930584, 8.268062714481498, 5.464023984811373, 11.117742396930584, 11.117742396930584]
+11-27 11:42:26 - INFO - Group 0 training average loss: 0.953
+11-27 11:42:27 - INFO - Group 0 testing accuracy: 77.42%, loss: 0.704
+11-27 11:42:28 - INFO - Group 0 attack accuracy: 81.06%
+11-27 11:42:28 - INFO - ----- Group  0 Round  38 -----
+11-27 11:42:28 - INFO - group 0 selected clients:[1, 3, 7, 9, 8, 5, 6, 0, 2, 4]
+11-27 11:42:33 - INFO - group 0 remaining_budget: [5.342762690716931, 8.083389538312138, 10.873989180677205, 10.873989180677205, 10.873989180677205, 8.083389538312138, 8.083389538312138, 5.342762690716931, 5.342762690716931, 8.083389538312138]
+11-27 11:42:33 - INFO - Group 0 training average loss: 0.877
+11-27 11:42:34 - INFO - Group 0 testing accuracy: 79.06%, loss: 0.647
+11-27 11:42:35 - INFO - Group 0 attack accuracy: 82.53%
+11-27 11:42:35 - INFO - ----- Group  0 Round  39 -----
+11-27 11:42:35 - INFO - group 0 selected clients:[0, 7, 4, 2, 3, 9, 8, 5, 1, 6]
+11-27 11:42:41 - INFO - group 0 remaining_budget: [5.212298719740264, 10.624577178511696, 7.893879983567482, 5.212298719740264, 7.893879983567482, 10.624577178511696, 10.624577178511696, 7.893879983567482, 5.212298719740264, 7.893879983567482]
+11-27 11:42:41 - INFO - Group 0 training average loss: 0.839
+11-27 11:42:41 - INFO - Group 0 testing accuracy: 79.16%, loss: 0.657
+11-27 11:42:42 - INFO - Group 0 attack accuracy: 84.15%
+11-27 11:42:43 - INFO - Grouped global model testing accuracy: 79.16%, loss: 0.657
+11-27 11:42:43 - INFO - ________Begin Recover Group 0________
+11-27 11:42:43 - INFO - DIARY select rounds: [0, 1, 2, 4, 9, 10, 15, 16, 18, 19, 20, 21, 24, 25, 30, 31, 34, 36, 37]
+11-27 11:42:43 - INFO - DIARY select clients: [[9, 7, 5, 6, 4], [9, 4, 6, 5], [6, 4, 5, 1], [8, 9, 7, 5], [8, 7, 9, 6, 4, 2], [8, 9, 6, 4], [9, 4, 6, 5, 0], [9, 8, 6, 4], [9, 7, 3, 5], [9, 8, 7, 4], [8, 9, 7, 3, 6], [7, 9, 8, 3, 6, 1], [7, 5, 3, 1], [7, 8, 5, 3, 1], [8, 9, 5, 3], [9, 8, 5, 1], [9, 8, 3, 5], [7, 9, 8, 3, 5, 1], [9, 8, 7, 3]]
+11-27 11:43:24 - INFO - ----- DIARY Recover Round   0  -----
+11-27 11:43:24 - INFO - remaining client:[9, 7, 5]
+11-27 11:43:24 - INFO - remaining_budget: [10.624577178511696, 10.624577178511696, 7.893879983567482]
+11-27 11:43:24 - INFO - Training average loss: 0.000
+11-27 11:43:24 - INFO - Testing accuracy: 23.21%, loss: 2.200
+11-27 11:43:25 - INFO - Attack accuracy: 0.15%
+11-27 11:43:25 - INFO - ----- DIARY Recover Round   1  -----
+11-27 11:43:25 - INFO - remaining client:[9, 5]
+11-27 11:43:26 - INFO - remaining_budget: [10.200777623753012, 7.430015627728861]
+11-27 11:43:26 - INFO - Training average loss: 2.163
+11-27 11:43:26 - INFO - Testing accuracy: 30.87%, loss: 2.185
+11-27 11:43:28 - INFO - Attack accuracy: 0.00%
+11-27 11:43:28 - INFO - ----- DIARY Recover Round   2  -----
+11-27 11:43:28 - INFO - remaining client:[5, 1]
+11-27 11:43:29 - INFO - remaining_budget: [6.856685284178581, 4.5472414848990645]
+11-27 11:43:29 - INFO - Training average loss: 1.942
+11-27 11:43:29 - INFO - Testing accuracy: 38.00%, loss: 2.897
+11-27 11:43:30 - INFO - Attack accuracy: 0.00%
+11-27 11:43:30 - INFO - ----- DIARY Recover Round   3  -----
+11-27 11:43:30 - INFO - remaining client:[8, 9, 7, 5]
+11-27 11:43:32 - INFO - remaining_budget: [10.115522473052518, 9.669428852391494, 9.91755700806829, 6.215258638263]
+11-27 11:43:32 - INFO - Training average loss: 2.683
+11-27 11:43:33 - INFO - Testing accuracy: 33.43%, loss: 3.102
+11-27 11:43:34 - INFO - Attack accuracy: 0.49%
+11-27 11:43:34 - INFO - ----- DIARY Recover Round   4  -----
+11-27 11:43:34 - INFO - remaining client:[8, 7, 9]
+11-27 11:43:36 - INFO - remaining_budget: [9.482956386055296, 9.040121029347018, 9.092419823125155]
+11-27 11:43:36 - INFO - Training average loss: 2.798
+11-27 11:43:36 - INFO - Testing accuracy: 45.09%, loss: 1.985
+11-27 11:43:37 - INFO - Attack accuracy: 7.30%
+11-27 11:43:37 - INFO - ----- DIARY Recover Round   5  -----
+11-27 11:43:37 - INFO - remaining client:[8, 9]
+11-27 11:43:38 - INFO - remaining_budget: [8.77687169151584, 8.442701091975026]
+11-27 11:43:38 - INFO - Training average loss: 1.895
+11-27 11:43:39 - INFO - Testing accuracy: 47.10%, loss: 2.151
+11-27 11:43:40 - INFO - Attack accuracy: 0.00%
+11-27 11:43:40 - INFO - ----- DIARY Recover Round   6  -----
+11-27 11:43:40 - INFO - remaining client:[9, 5]
+11-27 11:43:41 - INFO - remaining_budget: [7.790615370516804, 5.538993179819553]
+11-27 11:43:41 - INFO - Training average loss: 1.839
+11-27 11:43:42 - INFO - Testing accuracy: 55.07%, loss: 1.765
+11-27 11:43:43 - INFO - Attack accuracy: 29.28%
+11-27 11:43:43 - INFO - ----- DIARY Recover Round   7  -----
+11-27 11:43:43 - INFO - remaining client:[9, 8]
+11-27 11:43:44 - INFO - remaining_budget: [7.086807453357757, 8.021289021731963]
+11-27 11:43:44 - INFO - Training average loss: 1.461
+11-27 11:43:44 - INFO - Testing accuracy: 63.14%, loss: 1.710
+11-27 11:43:46 - INFO - Attack accuracy: 0.00%
+11-27 11:43:46 - INFO - ----- DIARY Recover Round   8  -----
+11-27 11:43:46 - INFO - remaining client:[9, 7, 3, 5]
+11-27 11:43:48 - INFO - remaining_budget: [6.364018518357513, 8.070063819002694, 7.303664239371316, 4.822518096150036]
+11-27 11:43:48 - INFO - Training average loss: 1.537
+11-27 11:43:49 - INFO - Testing accuracy: 61.51%, loss: 1.234
+11-27 11:43:50 - INFO - Attack accuracy: 0.36%
+11-27 11:43:50 - INFO - ----- DIARY Recover Round   9  -----
+11-27 11:43:50 - INFO - remaining client:[9, 8, 7]
+11-27 11:43:52 - INFO - remaining_budget: [5.643641953322875, 7.220851492880136, 7.02971131109871]
+11-27 11:43:52 - INFO - Training average loss: 1.170
+11-27 11:43:52 - INFO - Testing accuracy: 71.43%, loss: 1.047
+11-27 11:43:54 - INFO - Attack accuracy: 2.95%
+11-27 11:43:54 - INFO - ----- DIARY Recover Round  10  -----
+11-27 11:43:54 - INFO - remaining client:[8, 9, 7, 3]
+11-27 11:43:56 - INFO - remaining_budget: [6.412771484388363, 4.891383146134613, 5.955808970361012, 6.55774878824895]
+11-27 11:43:56 - INFO - Training average loss: 1.018
+11-27 11:43:57 - INFO - Testing accuracy: 71.67%, loss: 1.048
+11-27 11:43:58 - INFO - Attack accuracy: 10.27%
+11-27 11:43:58 - INFO - ----- DIARY Recover Round  11  -----
+11-27 11:43:58 - INFO - remaining client:[7, 9, 8, 3, 1]
+11-27 11:44:01 - INFO - remaining_budget: [4.819725527008421, 4.132257084513327, 5.546062567552498, 5.753421659451812, 3.753986493623181]
+11-27 11:44:01 - INFO - Training average loss: 0.990
+11-27 11:44:02 - INFO - Testing accuracy: 74.15%, loss: 0.914
+11-27 11:44:03 - INFO - Attack accuracy: 2.55%
+11-27 11:44:03 - INFO - ----- DIARY Recover Round  12  -----
+11-27 11:44:03 - INFO - remaining client:[7, 5, 3, 1]
+11-27 11:44:05 - INFO - remaining_budget: [3.6593757121910357, 4.082416843765434, 4.883151040902518, 2.8741360358667487]
+11-27 11:44:05 - INFO - Training average loss: 0.876
+11-27 11:44:06 - INFO - Testing accuracy: 71.21%, loss: 1.000
+11-27 11:44:07 - INFO - Attack accuracy: 9.40%
+11-27 11:44:07 - INFO - ----- DIARY Recover Round  13  -----
+11-27 11:44:07 - INFO - remaining client:[7, 8, 5, 3, 1]
+11-27 11:44:11 - INFO - remaining_budget: [2.477608677691089, 4.672662491859491, 3.312806269195521, 3.9710119661450882, 1.954033653060402]
+11-27 11:44:11 - INFO - Training average loss: 0.925
+11-27 11:44:11 - INFO - Testing accuracy: 74.27%, loss: 0.938
+11-27 11:44:12 - INFO - Attack accuracy: 2.52%
+11-27 11:44:12 - INFO - ----- DIARY Recover Round  14  -----
+11-27 11:44:12 - INFO - remaining client:[8, 9, 5, 3]
+11-27 11:44:15 - INFO - remaining_budget: [3.778353464696501, 3.3308199619221615, 2.544541825420797, 3.034043933330473]
+11-27 11:44:15 - INFO - Training average loss: 0.892
+11-27 11:44:16 - INFO - Testing accuracy: 74.45%, loss: 0.966
+11-27 11:44:17 - INFO - Attack accuracy: 1.31%
+11-27 11:44:17 - INFO - ----- DIARY Recover Round  15  -----
+11-27 11:44:17 - INFO - remaining client:[9, 8, 5, 1]
+11-27 11:44:20 - INFO - remaining_budget: [2.536332807946227, 2.8725033086106766, 1.738853459284897, 0.9984180656315012]
+11-27 11:44:20 - INFO - Training average loss: 0.913
+11-27 11:44:21 - INFO - Testing accuracy: 75.04%, loss: 0.880
+11-27 11:44:22 - INFO - Attack accuracy: 4.60%
+11-27 11:44:22 - INFO - ----- DIARY Recover Round  16  -----
+11-27 11:44:22 - INFO - remaining client:[9, 8, 3, 5]
+11-27 11:44:26 - INFO - remaining_budget: [1.7209601352769823, 1.9241358896635337, 2.079109498045165, 0.9217945783271357]
+11-27 11:44:26 - INFO - Training average loss: 0.804
+11-27 11:44:26 - INFO - Testing accuracy: 75.03%, loss: 0.905
+11-27 11:44:27 - INFO - Attack accuracy: 7.74%
+11-27 11:44:27 - INFO - ----- DIARY Recover Round  17  -----
+11-27 11:44:27 - INFO - remaining client:[7, 9, 8, 3, 5, 1]
+11-27 11:44:33 - INFO - remaining_budget: [1.228797330178363, 0.8998318719023857, 1.0169823773723916, 1.0806150483456367, 0.09453455778590225, 0.020085420930639586]
+11-27 11:44:33 - INFO - Training average loss: 0.848
+11-27 11:44:33 - INFO - Testing accuracy: 77.09%, loss: 0.860
+11-27 11:44:34 - INFO - Attack accuracy: 2.48%
+11-27 11:44:34 - INFO - ----- DIARY Recover Round  18  -----
+11-27 11:44:34 - INFO - remaining client:[9, 8, 7, 3]
+11-27 11:44:39 - INFO - remaining_budget: [0.06698273248698783, 0.03613187028233966, 0.012791864420478305, 0.0696896024353002]
+11-27 11:44:39 - INFO - Training average loss: 0.767
+11-27 11:44:39 - INFO - Testing accuracy: 77.11%, loss: 0.851
+11-27 11:44:40 - INFO - Attack accuracy: 1.25%
+11-27 11:44:40 - INFO - ----- The recover process end -----
+11-27 11:44:40 - INFO - Total time cost: 46.12686538696289s
+11-27 11:44:41 - INFO - Recovered grouped global model testing accuracy: 77.11%, loss: 0.851
+11-27 11:44:42 - INFO - Attack accuracy: 1.25%

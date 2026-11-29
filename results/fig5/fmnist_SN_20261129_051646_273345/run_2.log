@@ -1,0 +1,725 @@
+11-29 05:25:58 - INFO - Total budgets for clients: [8.0, 8.0, 8.0, 12.0, 12.0, 12.0, 12.0, 16.0, 16.0, 16.0]
+11-29 05:29:47 - INFO - The initial noise_multiplier: [5.8203125, 5.8203125, 5.8203125, 4.8046875, 4.8046875, 4.8046875, 4.8046875, 4.208984375, 4.208984375, 4.208984375]
+11-29 05:29:47 - INFO - ----- Group  0 Round   0 -----
+11-29 05:29:47 - INFO - group 0 selected clients:[6, 1, 7, 8, 0, 2, 4, 3, 9, 5]
+11-29 05:29:50 - INFO - group 0 remaining_budget: [11.46909060966894, 7.726448412684862, 15.48244063750304, 15.48244063750304, 7.726448412684862, 7.726448412684862, 11.46909060966894, 11.46909060966894, 15.48244063750304, 11.46909060966894]
+11-29 05:29:50 - DEBUG - FIND begin::
+11-29 05:29:50 - DEBUG - cluster labels: [ 0 -1  0  0 -1  0  0 -1  0  0]
+11-29 05:29:50 - DEBUG - The benign clients: [6, 7, 8, 2, 4, 9, 5]
+11-29 05:29:50 - DEBUG - The malicious clients: [1, 0, 3]
+11-29 05:29:50 - DEBUG - ::FIND end
+11-29 05:29:50 - INFO - Group 0 training average loss: 2.345
+11-29 05:29:50 - INFO - Group 0 testing accuracy: 10.00%, loss: 3.794
+11-29 05:29:52 - INFO - Group 0 attack accuracy: 90.00%
+11-29 05:29:52 - INFO - ----- Group  0 Round   1 -----
+11-29 05:29:52 - INFO - group 0 selected clients:[4, 1, 6, 0, 7, 5, 2, 3, 8, 9]
+11-29 05:29:54 - INFO - group 0 remaining_budget: [11.44373710338006, 7.67046713655824, 11.44373710338006, 7.67046713655824, 15.306213996742118, 11.44373710338006, 7.67046713655824, 11.44373710338006, 15.306213996742118, 15.306213996742118]
+11-29 05:29:54 - DEBUG - FIND begin::
+11-29 05:29:54 - DEBUG - cluster labels: [ 0  0  0 -1  0  0  0  0  0  0]
+11-29 05:29:54 - DEBUG - The benign clients: [4, 1, 6, 7, 5, 2, 3, 8, 9]
+11-29 05:29:54 - DEBUG - The malicious clients: [0]
+11-29 05:29:54 - DEBUG - ::FIND end
+11-29 05:29:54 - INFO - Group 0 training average loss: 3.120
+11-29 05:29:54 - INFO - Group 0 testing accuracy: 10.00%, loss: 2.619
+11-29 05:29:56 - INFO - Group 0 attack accuracy: 90.00%
+11-29 05:29:56 - INFO - ----- Group  0 Round   2 -----
+11-29 05:29:56 - INFO - group 0 selected clients:[9, 1, 5, 8, 6, 3, 4, 0, 2, 7]
+11-29 05:29:58 - INFO - group 0 remaining_budget: [15.231339790614262, 7.587336575809744, 11.43282275755878, 15.231339790614262, 11.43282275755878, 11.43282275755878, 11.43282275755878, 7.587336575809744, 7.587336575809744, 15.231339790614262]
+11-29 05:29:58 - DEBUG - FIND begin::
+11-29 05:29:58 - DEBUG - cluster labels: [ 0  0  0  0 -1 -1  0 -1 -1  0]
+11-29 05:29:58 - DEBUG - The benign clients: [9, 1, 5, 8, 4, 7]
+11-29 05:29:58 - DEBUG - The malicious clients: [6, 3, 0, 2]
+11-29 05:29:58 - DEBUG - ::FIND end
+11-29 05:29:58 - INFO - Group 0 training average loss: 2.359
+11-29 05:29:59 - INFO - Group 0 testing accuracy: 48.61%, loss: 1.940
+11-29 05:30:00 - INFO - Group 0 attack accuracy: 0.00%
+11-29 05:30:00 - INFO - ----- Group  0 Round   3 -----
+11-29 05:30:00 - INFO - group 0 selected clients:[6, 7, 4, 9, 8, 5, 3, 1, 0, 2]
+11-29 05:30:03 - INFO - group 0 remaining_budget: [11.029876461503227, 14.84880519359504, 11.029876461503227, 14.84880519359504, 14.84880519359504, 11.029876461503227, 11.029876461503227, 7.495104667432352, 7.495104667432352, 7.495104667432352]
+11-29 05:30:03 - DEBUG - FIND begin::
+11-29 05:30:03 - DEBUG - cluster labels: [ 0  0 -1  0  0  0 -1  0  0 -1]
+11-29 05:30:03 - DEBUG - The benign clients: [6, 7, 9, 8, 5, 1, 0]
+11-29 05:30:03 - DEBUG - The malicious clients: [4, 3, 2]
+11-29 05:30:03 - DEBUG - ::FIND end
+11-29 05:30:03 - INFO - Group 0 training average loss: 2.307
+11-29 05:30:03 - INFO - Group 0 testing accuracy: 53.92%, loss: 1.560
+11-29 05:30:04 - INFO - Group 0 attack accuracy: 0.00%
+11-29 05:30:04 - INFO - ----- Group  0 Round   4 -----
+11-29 05:30:04 - INFO - group 0 selected clients:[1, 5, 6, 0, 7, 4, 8, 9, 3, 2]
+11-29 05:30:07 - INFO - group 0 remaining_budget: [7.32356299447117, 10.990026244137766, 10.990026244137766, 7.32356299447117, 14.640826264687945, 10.990026244137766, 14.640826264687945, 14.640826264687945, 10.990026244137766, 7.32356299447117]
+11-29 05:30:07 - DEBUG - FIND begin::
+11-29 05:30:07 - DEBUG - cluster labels: [ 0  0  0 -1  0 -1  0  0  0 -1]
+11-29 05:30:07 - DEBUG - The benign clients: [1, 5, 6, 7, 8, 9, 3]
+11-29 05:30:07 - DEBUG - The malicious clients: [0, 4, 2]
+11-29 05:30:07 - DEBUG - ::FIND end
+11-29 05:30:07 - INFO - Group 0 training average loss: 2.134
+11-29 05:30:07 - INFO - Group 0 testing accuracy: 59.67%, loss: 1.135
+11-29 05:30:08 - INFO - Group 0 attack accuracy: 7.25%
+11-29 05:30:08 - INFO - ----- Group  0 Round   5 -----
+11-29 05:30:08 - INFO - group 0 selected clients:[6, 8, 9, 2, 7, 0, 4, 3, 5, 1]
+11-29 05:30:11 - INFO - group 0 remaining_budget: [10.931925677599196, 14.58547753517102, 14.58547753517102, 7.236474305151598, 14.58547753517102, 7.236474305151598, 10.931925677599196, 10.931925677599196, 10.931925677599196, 7.236474305151598]
+11-29 05:30:11 - DEBUG - FIND begin::
+11-29 05:30:11 - DEBUG - cluster labels: [ 0  0  0 -1  0 -1 -1  0  0  0]
+11-29 05:30:11 - DEBUG - The benign clients: [6, 8, 9, 7, 3, 5, 1]
+11-29 05:30:11 - DEBUG - The malicious clients: [2, 0, 4]
+11-29 05:30:11 - DEBUG - ::FIND end
+11-29 05:30:11 - INFO - Group 0 training average loss: 1.702
+11-29 05:30:11 - INFO - Group 0 testing accuracy: 58.31%, loss: 1.260
+11-29 05:30:13 - INFO - Group 0 attack accuracy: 41.75%
+11-29 05:30:13 - INFO - ----- Group  0 Round   6 -----
+11-29 05:30:13 - INFO - group 0 selected clients:[7, 0, 4, 1, 6, 5, 9, 8, 3, 2]
+11-29 05:30:15 - INFO - group 0 remaining_budget: [14.264128362355732, 7.172553240787592, 10.59843584956454, 7.172553240787592, 10.59843584956454, 10.59843584956454, 14.264128362355732, 14.264128362355732, 10.59843584956454, 7.172553240787592]
+11-29 05:30:15 - DEBUG - FIND begin::
+11-29 05:30:15 - DEBUG - cluster labels: [ 0 -1 -1  0  0  0  0  0  0 -1]
+11-29 05:30:15 - DEBUG - The benign clients: [7, 1, 6, 5, 9, 8, 3]
+11-29 05:30:15 - DEBUG - The malicious clients: [0, 4, 2]
+11-29 05:30:15 - DEBUG - ::FIND end
+11-29 05:30:15 - INFO - Group 0 training average loss: 1.568
+11-29 05:30:16 - INFO - Group 0 testing accuracy: 66.60%, loss: 0.940
+11-29 05:30:17 - INFO - Group 0 attack accuracy: 21.39%
+11-29 05:30:17 - INFO - ----- Group  0 Round   7 -----
+11-29 05:30:17 - INFO - group 0 selected clients:[7, 0, 9, 4, 1, 3, 2, 6, 8, 5]
+11-29 05:30:19 - INFO - group 0 remaining_budget: [14.221242166859053, 7.074953333258303, 14.221242166859053, 10.5301135381215, 7.074953333258303, 10.5301135381215, 7.074953333258303, 10.5301135381215, 14.221242166859053, 10.5301135381215]
+11-29 05:30:19 - DEBUG - FIND begin::
+11-29 05:30:20 - DEBUG - cluster labels: [ 0 -1  0 -1  0  0 -1  0  0  0]
+11-29 05:30:20 - DEBUG - The benign clients: [7, 9, 1, 3, 6, 8, 5]
+11-29 05:30:20 - DEBUG - The malicious clients: [0, 4, 2]
+11-29 05:30:20 - DEBUG - ::FIND end
+11-29 05:30:20 - INFO - Group 0 training average loss: 1.352
+11-29 05:30:20 - INFO - Group 0 testing accuracy: 71.24%, loss: 0.805
+11-29 05:30:21 - INFO - Group 0 attack accuracy: 5.52%
+11-29 05:30:21 - INFO - ----- Group  0 Round   8 -----
+11-29 05:30:21 - INFO - group 0 selected clients:[8, 9, 2, 4, 3, 0, 5, 1, 7, 6]
+11-29 05:30:24 - INFO - group 0 remaining_budget: [14.026285664384122, 14.026285664384122, 6.954290545528302, 10.476181179390073, 10.476181179390073, 6.954290545528302, 10.476181179390073, 6.954290545528302, 14.026285664384122, 10.476181179390073]
+11-29 05:30:24 - DEBUG - FIND begin::
+11-29 05:30:24 - DEBUG - cluster labels: [ 0  0 -1  0  0 -1  0  0  0  0]
+11-29 05:30:24 - DEBUG - The benign clients: [8, 9, 4, 3, 5, 1, 7, 6]
+11-29 05:30:24 - DEBUG - The malicious clients: [2, 0]
+11-29 05:30:24 - DEBUG - ::FIND end
+11-29 05:30:24 - INFO - Group 0 training average loss: 1.495
+11-29 05:30:24 - INFO - Group 0 testing accuracy: 70.47%, loss: 0.845
+11-29 05:30:25 - INFO - Group 0 attack accuracy: 19.23%
+11-29 05:30:25 - INFO - ----- Group  0 Round   9 -----
+11-29 05:30:25 - INFO - group 0 selected clients:[5, 8, 0, 2, 7, 3, 1, 9, 6, 4]
+11-29 05:30:28 - INFO - group 0 remaining_budget: [10.43252560476095, 13.68637005159646, 6.856571789033444, 6.856571789033444, 13.68637005159646, 10.43252560476095, 6.856571789033444, 13.68637005159646, 10.43252560476095, 10.43252560476095]
+11-29 05:30:28 - DEBUG - FIND begin::
+11-29 05:30:28 - DEBUG - cluster labels: [ 0  0 -1 -1  0  0  0  0  0 -1]
+11-29 05:30:28 - DEBUG - The benign clients: [5, 8, 7, 3, 1, 9, 6]
+11-29 05:30:28 - DEBUG - The malicious clients: [0, 2, 4]
+11-29 05:30:28 - DEBUG - ::FIND end
+11-29 05:30:28 - INFO - Group 0 training average loss: 1.460
+11-29 05:30:28 - INFO - Group 0 testing accuracy: 70.89%, loss: 0.870
+11-29 05:30:30 - INFO - Group 0 attack accuracy: 22.50%
+11-29 05:30:30 - INFO - ----- Group  0 Round  10 -----
+11-29 05:30:30 - INFO - group 0 selected clients:[2, 5, 3, 7, 4, 8, 9, 1, 0, 6]
+11-29 05:30:32 - INFO - group 0 remaining_budget: [6.775820862499219, 10.137830212870673, 10.137830212870673, 13.655142702123374, 10.137830212870673, 13.655142702123374, 13.655142702123374, 6.775820862499219, 6.775820862499219, 10.137830212870673]
+11-29 05:30:32 - DEBUG - FIND begin::
+11-29 05:30:32 - DEBUG - cluster labels: [-1  0  0  0 -1  0  0  0 -1 -1]
+11-29 05:30:32 - DEBUG - The benign clients: [5, 3, 7, 8, 9, 1]
+11-29 05:30:32 - DEBUG - The malicious clients: [2, 4, 0, 6]
+11-29 05:30:32 - DEBUG - ::FIND end
+11-29 05:30:32 - INFO - Group 0 training average loss: 1.432
+11-29 05:30:33 - INFO - Group 0 testing accuracy: 73.06%, loss: 0.821
+11-29 05:30:34 - INFO - Group 0 attack accuracy: 5.18%
+11-29 05:30:34 - INFO - ----- Group  0 Round  11 -----
+11-29 05:30:34 - INFO - group 0 selected clients:[8, 3, 5, 9, 2, 6, 1, 7, 4, 0]
+11-29 05:30:37 - INFO - group 0 remaining_budget: [13.460650158764206, 10.048928261641588, 10.048928261641588, 13.460650158764206, 6.707971288607496, 10.048928261641588, 6.707971288607496, 13.460650158764206, 10.048928261641588, 6.707971288607496]
+11-29 05:30:37 - DEBUG - FIND begin::
+11-29 05:30:37 - DEBUG - cluster labels: [ 0  0  0  0 -1 -1  0  0 -1 -1]
+11-29 05:30:37 - DEBUG - The benign clients: [8, 3, 5, 9, 1, 7]
+11-29 05:30:37 - DEBUG - The malicious clients: [2, 6, 4, 0]
+11-29 05:30:37 - DEBUG - ::FIND end
+11-29 05:30:37 - INFO - Group 0 training average loss: 1.634
+11-29 05:30:37 - INFO - Group 0 testing accuracy: 73.28%, loss: 0.863
+11-29 05:30:38 - INFO - Group 0 attack accuracy: 1.95%
+11-29 05:30:38 - INFO - ----- Group  0 Round  12 -----
+11-29 05:30:38 - INFO - group 0 selected clients:[3, 0, 8, 2, 5, 4, 9, 6, 7, 1]
+11-29 05:30:41 - INFO - group 0 remaining_budget: [10.002575270676383, 6.588803538264847, 13.16756085694338, 6.588803538264847, 10.002575270676383, 10.002575270676383, 13.16756085694338, 10.002575270676383, 13.16756085694338, 6.588803538264847]
+11-29 05:30:41 - DEBUG - FIND begin::
+11-29 05:30:41 - DEBUG - cluster labels: [ 0 -1  0 -1  0 -1  0  0  0  0]
+11-29 05:30:41 - DEBUG - The benign clients: [3, 8, 5, 9, 6, 7, 1]
+11-29 05:30:41 - DEBUG - The malicious clients: [0, 2, 4]
+11-29 05:30:41 - DEBUG - ::FIND end
+11-29 05:30:41 - INFO - Group 0 training average loss: 1.798
+11-29 05:30:41 - INFO - Group 0 testing accuracy: 73.32%, loss: 0.898
+11-29 05:30:43 - INFO - Group 0 attack accuracy: 20.00%
+11-29 05:30:43 - INFO - ----- Group  0 Round  13 -----
+11-29 05:30:43 - INFO - group 0 selected clients:[1, 2, 3, 7, 9, 5, 8, 0, 6, 4]
+11-29 05:30:45 - INFO - group 0 remaining_budget: [6.486052218726683, 6.486052218726683, 9.784859427849897, 13.112721061981238, 13.112721061981238, 9.784859427849897, 13.112721061981238, 6.486052218726683, 9.784859427849897, 9.784859427849897]
+11-29 05:30:45 - DEBUG - FIND begin::
+11-29 05:30:45 - DEBUG - cluster labels: [ 0 -1 -1  0  0  0  0 -1  0 -1]
+11-29 05:30:45 - DEBUG - The benign clients: [1, 7, 9, 5, 8, 6]
+11-29 05:30:45 - DEBUG - The malicious clients: [2, 3, 0, 4]
+11-29 05:30:45 - DEBUG - ::FIND end
+11-29 05:30:45 - INFO - Group 0 training average loss: 1.700
+11-29 05:30:46 - INFO - Group 0 testing accuracy: 70.73%, loss: 1.154
+11-29 05:30:47 - INFO - Group 0 attack accuracy: 42.96%
+11-29 05:30:47 - INFO - ----- Group  0 Round  14 -----
+11-29 05:30:47 - INFO - group 0 selected clients:[0, 1, 8, 3, 7, 6, 4, 9, 2, 5]
+11-29 05:30:50 - INFO - group 0 remaining_budget: [6.409905753075131, 6.409905753075131, 12.904650736903804, 9.671992117526079, 12.904650736903804, 9.671992117526079, 9.671992117526079, 12.904650736903804, 6.409905753075131, 9.671992117526079]
+11-29 05:30:50 - DEBUG - FIND begin::
+11-29 05:30:50 - DEBUG - cluster labels: [-1  0  0 -1  0  0 -1  0 -1  0]
+11-29 05:30:50 - DEBUG - The benign clients: [1, 8, 7, 6, 9, 5]
+11-29 05:30:50 - DEBUG - The malicious clients: [0, 3, 4, 2]
+11-29 05:30:50 - DEBUG - ::FIND end
+11-29 05:30:50 - INFO - Group 0 training average loss: 1.579
+11-29 05:30:50 - INFO - Group 0 testing accuracy: 73.97%, loss: 0.827
+11-29 05:30:51 - INFO - Group 0 attack accuracy: 34.03%
+11-29 05:30:51 - INFO - ----- Group  0 Round  15 -----
+11-29 05:30:51 - INFO - group 0 selected clients:[4, 6, 5, 1, 7, 3, 2, 8, 9, 0]
+11-29 05:30:54 - INFO - group 0 remaining_budget: [9.59684110811168, 9.59684110811168, 9.59684110811168, 6.342978960183531, 12.89559057492409, 9.59684110811168, 6.342978960183531, 12.89559057492409, 12.89559057492409, 6.342978960183531]
+11-29 05:30:54 - DEBUG - FIND begin::
+11-29 05:30:54 - DEBUG - cluster labels: [-1  0  0  0  0 -1 -1  0  0 -1]
+11-29 05:30:54 - DEBUG - The benign clients: [6, 5, 1, 7, 8, 9]
+11-29 05:30:54 - DEBUG - The malicious clients: [4, 3, 2, 0]
+11-29 05:30:54 - DEBUG - ::FIND end
+11-29 05:30:54 - INFO - Group 0 training average loss: 1.370
+11-29 05:30:54 - INFO - Group 0 testing accuracy: 75.55%, loss: 0.761
+11-29 05:30:56 - INFO - Group 0 attack accuracy: 21.24%
+11-29 05:30:56 - INFO - ----- Group  0 Round  16 -----
+11-29 05:30:56 - INFO - group 0 selected clients:[6, 1, 2, 7, 9, 3, 8, 4, 0, 5]
+11-29 05:30:58 - INFO - group 0 remaining_budget: [9.371675175446505, 6.260019752882705, 6.260019752882705, 12.603625736563854, 12.603625736563854, 9.371675175446505, 12.603625736563854, 9.371675175446505, 6.260019752882705, 9.371675175446505]
+11-29 05:30:58 - DEBUG - FIND begin::
+11-29 05:30:58 - DEBUG - cluster labels: [ 0  0 -1  0  0 -1  0 -1 -1  0]
+11-29 05:30:58 - DEBUG - The benign clients: [6, 1, 7, 9, 8, 5]
+11-29 05:30:58 - DEBUG - The malicious clients: [2, 3, 4, 0]
+11-29 05:30:58 - DEBUG - ::FIND end
+11-29 05:30:58 - INFO - Group 0 training average loss: 1.403
+11-29 05:30:59 - INFO - Group 0 testing accuracy: 76.14%, loss: 0.759
+11-29 05:31:00 - INFO - Group 0 attack accuracy: 24.75%
+11-29 05:31:00 - INFO - ----- Group  0 Round  17 -----
+11-29 05:31:00 - INFO - group 0 selected clients:[2, 0, 7, 4, 6, 9, 3, 5, 1, 8]
+11-29 05:31:03 - INFO - group 0 remaining_budget: [6.152428058236216, 6.152428058236216, 12.36392359702701, 9.331604453827994, 9.331604453827994, 12.36392359702701, 9.331604453827994, 9.331604453827994, 6.152428058236216, 12.36392359702701]
+11-29 05:31:03 - DEBUG - FIND begin::
+11-29 05:31:03 - DEBUG - cluster labels: [-1 -1  0 -1  0  0 -1  0  0  0]
+11-29 05:31:03 - DEBUG - The benign clients: [7, 6, 9, 5, 1, 8]
+11-29 05:31:03 - DEBUG - The malicious clients: [2, 0, 4, 3]
+11-29 05:31:03 - DEBUG - ::FIND end
+11-29 05:31:03 - INFO - Group 0 training average loss: 1.395
+11-29 05:31:03 - INFO - Group 0 testing accuracy: 75.25%, loss: 0.792
+11-29 05:31:05 - INFO - Group 0 attack accuracy: 36.34%
+11-29 05:31:05 - INFO - ----- Group  0 Round  18 -----
+11-29 05:31:05 - INFO - group 0 selected clients:[8, 3, 1, 6, 2, 5, 9, 4, 7, 0]
+11-29 05:31:07 - INFO - group 0 remaining_budget: [12.34482338375518, 9.234643927391197, 6.055861124538634, 9.234643927391197, 6.055861124538634, 9.234643927391197, 12.34482338375518, 9.234643927391197, 12.34482338375518, 6.055861124538634]
+11-29 05:31:07 - DEBUG - FIND begin::
+11-29 05:31:08 - DEBUG - cluster labels: [ 0  0  0  0 -1  0  0 -1  0 -1]
+11-29 05:31:08 - DEBUG - The benign clients: [8, 3, 1, 6, 5, 9, 7]
+11-29 05:31:08 - DEBUG - The malicious clients: [2, 4, 0]
+11-29 05:31:08 - DEBUG - ::FIND end
+11-29 05:31:08 - INFO - Group 0 training average loss: 1.368
+11-29 05:31:08 - INFO - Group 0 testing accuracy: 75.72%, loss: 0.772
+11-29 05:31:09 - INFO - Group 0 attack accuracy: 40.99%
+11-29 05:31:09 - INFO - ----- Group  0 Round  19 -----
+11-29 05:31:09 - INFO - group 0 selected clients:[1, 5, 4, 8, 6, 7, 2, 9, 0, 3]
+11-29 05:31:12 - INFO - group 0 remaining_budget: [5.978812924183172, 8.973072568367472, 8.973072568367472, 12.150492583167795, 8.973072568367472, 12.150492583167795, 5.978812924183172, 12.150492583167795, 5.978812924183172, 8.973072568367472]
+11-29 05:31:12 - DEBUG - FIND begin::
+11-29 05:31:12 - DEBUG - cluster labels: [-1  0 -1  0  0  0 -1  0 -1  0]
+11-29 05:31:12 - DEBUG - The benign clients: [5, 8, 6, 7, 9, 3]
+11-29 05:31:12 - DEBUG - The malicious clients: [1, 4, 2, 0]
+11-29 05:31:12 - DEBUG - ::FIND end
+11-29 05:31:12 - INFO - Group 0 training average loss: 1.311
+11-29 05:31:12 - INFO - Group 0 testing accuracy: 76.59%, loss: 0.715
+11-29 05:31:14 - INFO - Group 0 attack accuracy: 44.58%
+11-29 05:31:14 - INFO - ----- Group  0 Round  20 -----
+11-29 05:31:14 - INFO - group 0 selected clients:[7, 5, 4, 8, 6, 9, 0, 2, 1, 3]
+11-29 05:31:17 - INFO - group 0 remaining_budget: [11.858729408412579, 8.920254654679226, 8.920254654679226, 11.858729408412579, 8.920254654679226, 11.858729408412579, 5.918562197724446, 5.918562197724446, 5.918562197724446, 8.920254654679226]
+11-29 05:31:17 - DEBUG - FIND begin::
+11-29 05:31:17 - DEBUG - cluster labels: [ 0  0 -1  0  0  0 -1 -1  0  0]
+11-29 05:31:17 - DEBUG - The benign clients: [7, 5, 8, 6, 9, 1, 3]
+11-29 05:31:17 - DEBUG - The malicious clients: [4, 0, 2]
+11-29 05:31:17 - DEBUG - ::FIND end
+11-29 05:31:17 - INFO - Group 0 training average loss: 1.245
+11-29 05:31:17 - INFO - Group 0 testing accuracy: 77.68%, loss: 0.684
+11-29 05:31:18 - INFO - Group 0 attack accuracy: 41.80%
+11-29 05:31:18 - INFO - ----- Group  0 Round  21 -----
+11-29 05:31:18 - INFO - group 0 selected clients:[2, 3, 8, 7, 4, 6, 5, 1, 0, 9]
+11-29 05:31:21 - INFO - group 0 remaining_budget: [5.83603767957816, 8.880943471013326, 11.813705516383699, 11.813705516383699, 8.880943471013326, 8.880943471013326, 8.880943471013326, 5.83603767957816, 5.83603767957816, 11.813705516383699]
+11-29 05:31:21 - DEBUG - FIND begin::
+11-29 05:31:21 - DEBUG - cluster labels: [-1  0  0  0 -1 -1  0  0 -1  0]
+11-29 05:31:21 - DEBUG - The benign clients: [3, 8, 7, 5, 1, 9]
+11-29 05:31:21 - DEBUG - The malicious clients: [2, 4, 6, 0]
+11-29 05:31:21 - DEBUG - ::FIND end
+11-29 05:31:21 - INFO - Group 0 training average loss: 1.251
+11-29 05:31:22 - INFO - Group 0 testing accuracy: 77.60%, loss: 0.730
+11-29 05:31:23 - INFO - Group 0 attack accuracy: 23.24%
+11-29 05:31:23 - INFO - ----- Group  0 Round  22 -----
+11-29 05:31:23 - INFO - group 0 selected clients:[0, 6, 8, 4, 5, 3, 1, 2, 7, 9]
+11-29 05:31:26 - INFO - group 0 remaining_budget: [5.725263843054501, 8.625645480513231, 11.626181176118632, 8.625645480513231, 8.625645480513231, 8.625645480513231, 5.725263843054501, 5.725263843054501, 11.626181176118632, 11.626181176118632]
+11-29 05:31:26 - DEBUG - FIND begin::
+11-29 05:31:26 - DEBUG - cluster labels: [-1  0  0 -1  0  0  0 -1  0  0]
+11-29 05:31:26 - DEBUG - The benign clients: [6, 8, 5, 3, 1, 7, 9]
+11-29 05:31:26 - DEBUG - The malicious clients: [0, 4, 2]
+11-29 05:31:26 - DEBUG - ::FIND end
+11-29 05:31:26 - INFO - Group 0 training average loss: 1.445
+11-29 05:31:27 - INFO - Group 0 testing accuracy: 77.93%, loss: 0.690
+11-29 05:31:28 - INFO - Group 0 attack accuracy: 37.26%
+11-29 05:31:28 - INFO - ----- Group  0 Round  23 -----
+11-29 05:31:28 - INFO - group 0 selected clients:[7, 5, 3, 0, 2, 9, 8, 4, 6, 1]
+11-29 05:31:31 - INFO - group 0 remaining_budget: [11.617729625790687, 8.544930581545218, 8.544930581545218, 5.640440453057365, 5.640440453057365, 11.617729625790687, 11.617729625790687, 8.544930581545218, 8.544930581545218, 5.640440453057365]
+11-29 05:31:31 - DEBUG - FIND begin::
+11-29 05:31:31 - DEBUG - cluster labels: [ 0  0  0 -1 -1 -1  0 -1  0  0]
+11-29 05:31:31 - DEBUG - The benign clients: [7, 5, 3, 8, 6, 1]
+11-29 05:31:31 - DEBUG - The malicious clients: [0, 2, 9, 4]
+11-29 05:31:31 - DEBUG - ::FIND end
+11-29 05:31:31 - INFO - Group 0 training average loss: 1.360
+11-29 05:31:31 - INFO - Group 0 testing accuracy: 75.80%, loss: 0.786
+11-29 05:31:33 - INFO - Group 0 attack accuracy: 54.41%
+11-29 05:31:33 - INFO - ----- Group  0 Round  24 -----
+11-29 05:31:33 - INFO - group 0 selected clients:[0, 5, 1, 8, 3, 9, 4, 2, 6, 7]
+11-29 05:31:36 - INFO - group 0 remaining_budget: [5.570390897916156, 8.478321508316295, 5.570390897916156, 11.325261908338572, 8.478321508316295, 11.325261908338572, 8.478321508316295, 5.570390897916156, 8.478321508316295, 11.325261908338572]
+11-29 05:31:36 - DEBUG - FIND begin::
+11-29 05:31:36 - DEBUG - cluster labels: [-1  0  0  0  0 -1 -1  0  0  0]
+11-29 05:31:36 - DEBUG - The benign clients: [5, 1, 8, 3, 2, 6, 7]
+11-29 05:31:36 - DEBUG - The malicious clients: [0, 9, 4]
+11-29 05:31:36 - DEBUG - ::FIND end
+11-29 05:31:36 - INFO - Group 0 training average loss: 1.297
+11-29 05:31:36 - INFO - Group 0 testing accuracy: 70.80%, loss: 0.979
+11-29 05:31:38 - INFO - Group 0 attack accuracy: 70.98%
+11-29 05:31:38 - INFO - ----- Group  0 Round  25 -----
+11-29 05:31:38 - INFO - group 0 selected clients:[5, 6, 8, 0, 4, 9, 7, 1, 2, 3]
+11-29 05:31:41 - INFO - group 0 remaining_budget: [8.282087620713009, 8.282087620713009, 11.105346746272069, 5.505624451970358, 8.282087620713009, 11.105346746272069, 11.105346746272069, 5.505624451970358, 5.505624451970358, 8.282087620713009]
+11-29 05:31:41 - DEBUG - FIND begin::
+11-29 05:31:41 - DEBUG - cluster labels: [ 0  0  0 -1 -1  0  0  0  0  0]
+11-29 05:31:41 - DEBUG - The benign clients: [5, 6, 8, 9, 7, 1, 2, 3]
+11-29 05:31:41 - DEBUG - The malicious clients: [0, 4]
+11-29 05:31:41 - DEBUG - ::FIND end
+11-29 05:31:41 - INFO - Group 0 training average loss: 1.179
+11-29 05:31:41 - INFO - Group 0 testing accuracy: 78.28%, loss: 0.662
+11-29 05:31:43 - INFO - Group 0 attack accuracy: 57.10%
+11-29 05:31:43 - INFO - ----- Group  0 Round  26 -----
+11-29 05:31:43 - INFO - group 0 selected clients:[9, 5, 2, 0, 7, 6, 3, 8, 4, 1]
+11-29 05:31:46 - INFO - group 0 remaining_budget: [11.088988040247916, 8.229883155014479, 5.422959538641756, 5.422959538641756, 11.088988040247916, 8.229883155014479, 8.229883155014479, 11.088988040247916, 8.229883155014479, 5.422959538641756]
+11-29 05:31:46 - DEBUG - FIND begin::
+11-29 05:31:46 - DEBUG - cluster labels: [ 0  0 -1 -1  0  0  0  0 -1 -1]
+11-29 05:31:46 - DEBUG - The benign clients: [9, 5, 7, 6, 3, 8]
+11-29 05:31:46 - DEBUG - The malicious clients: [2, 0, 4, 1]
+11-29 05:31:46 - DEBUG - ::FIND end
+11-29 05:31:46 - INFO - Group 0 training average loss: 1.014
+11-29 05:31:47 - INFO - Group 0 testing accuracy: 77.49%, loss: 0.762
+11-29 05:31:48 - INFO - Group 0 attack accuracy: 39.20%
+11-29 05:31:48 - INFO - ----- Group  0 Round  27 -----
+11-29 05:31:48 - INFO - group 0 selected clients:[5, 3, 2, 0, 7, 9, 4, 6, 1, 8]
+11-29 05:31:51 - INFO - group 0 remaining_budget: [8.125697447652474, 8.125697447652474, 5.324279010240149, 5.324279010240149, 10.886112600164275, 10.886112600164275, 8.125697447652474, 8.125697447652474, 5.324279010240149, 10.886112600164275]
+11-29 05:31:51 - DEBUG - FIND begin::
+11-29 05:31:51 - DEBUG - cluster labels: [ 0  0 -1 -1  0  0 -1  0  0  0]
+11-29 05:31:51 - DEBUG - The benign clients: [5, 3, 7, 9, 6, 1, 8]
+11-29 05:31:51 - DEBUG - The malicious clients: [2, 0, 4]
+11-29 05:31:51 - DEBUG - ::FIND end
+11-29 05:31:51 - INFO - Group 0 training average loss: 1.316
+11-29 05:31:52 - INFO - Group 0 testing accuracy: 78.23%, loss: 0.746
+11-29 05:31:53 - INFO - Group 0 attack accuracy: 37.52%
+11-29 05:31:53 - INFO - ----- Group  0 Round  28 -----
+11-29 05:31:53 - INFO - group 0 selected clients:[9, 2, 7, 6, 8, 5, 1, 4, 3, 0]
+11-29 05:31:57 - INFO - group 0 remaining_budget: [10.612827570553343, 5.232284548231389, 10.612827570553343, 7.8874596918361, 10.612827570553343, 7.8874596918361, 5.232284548231389, 7.8874596918361, 7.8874596918361, 5.232284548231389]
+11-29 05:31:57 - DEBUG - FIND begin::
+11-29 05:31:57 - DEBUG - cluster labels: [ 0 -1  0  0  0  0  0 -1  0 -1]
+11-29 05:31:57 - DEBUG - The benign clients: [9, 7, 6, 8, 5, 1, 3]
+11-29 05:31:57 - DEBUG - The malicious clients: [2, 4, 0]
+11-29 05:31:57 - DEBUG - ::FIND end
+11-29 05:31:57 - INFO - Group 0 training average loss: 1.376
+11-29 05:31:57 - INFO - Group 0 testing accuracy: 79.27%, loss: 0.684
+11-29 05:31:58 - INFO - Group 0 attack accuracy: 47.48%
+11-29 05:31:58 - INFO - ----- Group  0 Round  29 -----
+11-29 05:31:58 - INFO - group 0 selected clients:[8, 3, 6, 9, 5, 7, 4, 0, 2, 1]
+11-29 05:32:02 - INFO - group 0 remaining_budget: [10.576664313337128, 7.840332438376637, 7.840332438376637, 10.576664313337128, 7.840332438376637, 10.576664313337128, 7.840332438376637, 5.159907855365992, 5.159907855365992, 5.159907855365992]
+11-29 05:32:02 - DEBUG - FIND begin::
+11-29 05:32:02 - DEBUG - cluster labels: [ 0  0  0  0  0  0 -1 -1 -1 -1]
+11-29 05:32:02 - DEBUG - The benign clients: [8, 3, 6, 9, 5, 7]
+11-29 05:32:02 - DEBUG - The malicious clients: [4, 0, 2, 1]
+11-29 05:32:02 - DEBUG - ::FIND end
+11-29 05:32:02 - INFO - Group 0 training average loss: 1.333
+11-29 05:32:03 - INFO - Group 0 testing accuracy: 76.70%, loss: 0.798
+11-29 05:32:04 - INFO - Group 0 attack accuracy: 58.88%
+11-29 05:32:04 - INFO - ----- Group  0 Round  30 -----
+11-29 05:32:04 - INFO - group 0 selected clients:[7, 0, 9, 6, 3, 8, 1, 2, 5, 4]
+11-29 05:32:08 - INFO - group 0 remaining_budget: [10.391209856964284, 5.098702743780992, 10.391209856964284, 7.802490924940077, 7.802490924940077, 10.391209856964284, 5.098702743780992, 5.098702743780992, 7.802490924940077, 7.802490924940077]
+11-29 05:32:08 - DEBUG - FIND begin::
+11-29 05:32:08 - DEBUG - cluster labels: [ 0 -1  0  0  0  0  0 -1  0 -1]
+11-29 05:32:08 - DEBUG - The benign clients: [7, 9, 6, 3, 8, 1, 5]
+11-29 05:32:08 - DEBUG - The malicious clients: [0, 2, 4]
+11-29 05:32:08 - DEBUG - ::FIND end
+11-29 05:32:08 - INFO - Group 0 training average loss: 1.319
+11-29 05:32:09 - INFO - Group 0 testing accuracy: 78.65%, loss: 0.702
+11-29 05:32:10 - INFO - Group 0 attack accuracy: 56.96%
+11-29 05:32:10 - INFO - ----- Group  0 Round  31 -----
+11-29 05:32:10 - INFO - group 0 selected clients:[4, 6, 5, 2, 7, 9, 0, 3, 1, 8]
+11-29 05:32:15 - INFO - group 0 remaining_budget: [7.730381701278507, 7.730381701278507, 7.730381701278507, 5.028508795406255, 10.381727944933292, 10.381727944933292, 5.028508795406255, 7.730381701278507, 5.028508795406255, 10.381727944933292]
+11-29 05:32:15 - DEBUG - FIND begin::
+11-29 05:32:15 - DEBUG - cluster labels: [-1  0  0 -1  0  0 -1  0  0  0]
+11-29 05:32:15 - DEBUG - The benign clients: [6, 5, 7, 9, 3, 1, 8]
+11-29 05:32:15 - DEBUG - The malicious clients: [4, 2, 0]
+11-29 05:32:15 - DEBUG - ::FIND end
+11-29 05:32:15 - INFO - Group 0 training average loss: 1.221
+11-29 05:32:15 - INFO - Group 0 testing accuracy: 80.03%, loss: 0.665
+11-29 05:32:16 - INFO - Group 0 attack accuracy: 49.99%
+11-29 05:32:16 - INFO - ----- Group  0 Round  32 -----
+11-29 05:32:16 - INFO - group 0 selected clients:[6, 2, 8, 9, 4, 3, 7, 1, 0, 5]
+11-29 05:32:21 - INFO - group 0 remaining_budget: [7.473222693880468, 4.925385153753821, 10.09914986174726, 10.09914986174726, 7.473222693880468, 7.473222693880468, 10.09914986174726, 4.925385153753821, 4.925385153753821, 7.473222693880468]
+11-29 05:32:21 - DEBUG - FIND begin::
+11-29 05:32:21 - DEBUG - cluster labels: [ 0 -1  0  0 -1  0  0  0  0  0]
+11-29 05:32:21 - DEBUG - The benign clients: [6, 8, 9, 3, 7, 1, 0, 5]
+11-29 05:32:21 - DEBUG - The malicious clients: [2, 4]
+11-29 05:32:21 - DEBUG - ::FIND end
+11-29 05:32:21 - INFO - Group 0 training average loss: 1.253
+11-29 05:32:21 - INFO - Group 0 testing accuracy: 78.66%, loss: 0.716
+11-29 05:32:22 - INFO - Group 0 attack accuracy: 59.84%
+11-29 05:32:22 - INFO - ----- Group  0 Round  33 -----
+11-29 05:32:22 - INFO - group 0 selected clients:[3, 7, 4, 0, 9, 6, 5, 2, 1, 8]
+11-29 05:32:27 - INFO - group 0 remaining_budget: [7.414839540418018, 9.882787479050137, 7.414839540418018, 4.834243657260087, 9.882787479050137, 7.414839540418018, 7.414839540418018, 4.834243657260087, 4.834243657260087, 9.882787479050137]
+11-29 05:32:27 - DEBUG - FIND begin::
+11-29 05:32:27 - DEBUG - cluster labels: [ 0  0 -1 -1 -1  0  0 -1  0  0]
+11-29 05:32:27 - DEBUG - The benign clients: [3, 7, 6, 5, 1, 8]
+11-29 05:32:27 - DEBUG - The malicious clients: [4, 0, 9, 2]
+11-29 05:32:27 - DEBUG - ::FIND end
+11-29 05:32:27 - INFO - Group 0 training average loss: 1.125
+11-29 05:32:27 - INFO - Group 0 testing accuracy: 79.52%, loss: 0.676
+11-29 05:32:29 - INFO - Group 0 attack accuracy: 60.54%
+11-29 05:32:29 - INFO - ----- Group  0 Round  34 -----
+11-29 05:32:29 - INFO - group 0 selected clients:[5, 1, 0, 4, 2, 6, 3, 8, 7, 9]
+11-29 05:32:34 - INFO - group 0 remaining_budget: [7.365329931525545, 4.759910248079037, 4.759910248079037, 7.365329931525545, 4.759910248079037, 7.365329931525545, 7.365329931525545, 9.861538867712925, 9.861538867712925, 9.861538867712925]
+11-29 05:32:34 - DEBUG - FIND begin::
+11-29 05:32:34 - DEBUG - cluster labels: [ 0  0 -1 -1 -1  0  0  0  0  0]
+11-29 05:32:34 - DEBUG - The benign clients: [5, 1, 6, 3, 8, 7, 9]
+11-29 05:32:34 - DEBUG - The malicious clients: [0, 4, 2]
+11-29 05:32:34 - DEBUG - ::FIND end
+11-29 05:32:34 - INFO - Group 0 training average loss: 1.072
+11-29 05:32:34 - INFO - Group 0 testing accuracy: 80.37%, loss: 0.641
+11-29 05:32:36 - INFO - Group 0 attack accuracy: 57.14%
+11-29 05:32:36 - INFO - ----- Group  0 Round  35 -----
+11-29 05:32:36 - INFO - group 0 selected clients:[3, 6, 9, 2, 5, 1, 4, 8, 0, 7]
+11-29 05:32:41 - INFO - group 0 remaining_budget: [7.161036374134708, 7.161036374134708, 9.679250614133803, 4.695325993702724, 7.161036374134708, 4.695325993702724, 7.161036374134708, 9.679250614133803, 4.695325993702724, 9.679250614133803]
+11-29 05:32:41 - DEBUG - FIND begin::
+11-29 05:32:41 - DEBUG - cluster labels: [ 0  0 -1 -1  0  0 -1  0 -1  0]
+11-29 05:32:41 - DEBUG - The benign clients: [3, 6, 5, 1, 8, 7]
+11-29 05:32:41 - DEBUG - The malicious clients: [9, 2, 4, 0]
+11-29 05:32:41 - DEBUG - ::FIND end
+11-29 05:32:41 - INFO - Group 0 training average loss: 1.079
+11-29 05:32:41 - INFO - Group 0 testing accuracy: 80.53%, loss: 0.639
+11-29 05:32:43 - INFO - Group 0 attack accuracy: 58.70%
+11-29 05:32:43 - INFO - ----- Group  0 Round  36 -----
+11-29 05:32:43 - INFO - group 0 selected clients:[2, 0, 4, 7, 5, 8, 1, 6, 9, 3]
+11-29 05:32:48 - INFO - group 0 remaining_budget: [4.634184549648138, 4.634184549648138, 7.068075572490938, 9.593267810548802, 7.068075572490938, 9.593267810548802, 4.634184549648138, 7.068075572490938, 9.593267810548802, 7.068075572490938]
+11-29 05:32:48 - DEBUG - FIND begin::
+11-29 05:32:48 - DEBUG - cluster labels: [-1 -1 -1  0  0  0  0  0  0  0]
+11-29 05:32:48 - DEBUG - The benign clients: [7, 5, 8, 1, 6, 9, 3]
+11-29 05:32:48 - DEBUG - The malicious clients: [2, 0, 4]
+11-29 05:32:48 - DEBUG - ::FIND end
+11-29 05:32:48 - INFO - Group 0 training average loss: 1.107
+11-29 05:32:48 - INFO - Group 0 testing accuracy: 80.93%, loss: 0.637
+11-29 05:32:50 - INFO - Group 0 attack accuracy: 60.67%
+11-29 05:32:50 - INFO - ----- Group  0 Round  37 -----
+11-29 05:32:50 - INFO - group 0 selected clients:[9, 6, 1, 0, 4, 5, 3, 8, 7, 2]
+11-29 05:32:55 - INFO - group 0 remaining_budget: [9.362941322589865, 6.995390797266395, 4.533151328908611, 4.533151328908611, 6.995390797266395, 6.995390797266395, 6.995390797266395, 9.362941322589865, 9.362941322589865, 4.533151328908611]
+11-29 05:32:55 - DEBUG - FIND begin::
+11-29 05:32:55 - DEBUG - cluster labels: [ 0  0  0 -1 -1 -1  0  0  0 -1]
+11-29 05:32:55 - DEBUG - The benign clients: [9, 6, 1, 3, 8, 7]
+11-29 05:32:55 - DEBUG - The malicious clients: [0, 4, 5, 2]
+11-29 05:32:55 - DEBUG - ::FIND end
+11-29 05:32:55 - INFO - Group 0 training average loss: 1.100
+11-29 05:32:56 - INFO - Group 0 testing accuracy: 80.66%, loss: 0.636
+11-29 05:32:57 - INFO - Group 0 attack accuracy: 62.92%
+11-29 05:32:57 - INFO - ----- Group  0 Round  38 -----
+11-29 05:32:57 - INFO - group 0 selected clients:[7, 4, 8, 6, 2, 3, 5, 9, 0, 1]
+11-29 05:33:03 - INFO - group 0 remaining_budget: [9.17812716340805, 6.790889591912036, 9.17812716340805, 6.790889591912036, 4.442478428843543, 6.790889591912036, 6.790889591912036, 9.17812716340805, 4.442478428843543, 4.442478428843543]
+11-29 05:33:03 - DEBUG - FIND begin::
+11-29 05:33:03 - DEBUG - cluster labels: [ 0 -1  0  0 -1  0  0  0 -1  0]
+11-29 05:33:03 - DEBUG - The benign clients: [7, 8, 6, 3, 5, 9, 1]
+11-29 05:33:03 - DEBUG - The malicious clients: [4, 2, 0]
+11-29 05:33:03 - DEBUG - ::FIND end
+11-29 05:33:03 - INFO - Group 0 training average loss: 1.097
+11-29 05:33:04 - INFO - Group 0 testing accuracy: 81.07%, loss: 0.607
+11-29 05:33:05 - INFO - Group 0 attack accuracy: 61.39%
+11-29 05:33:05 - INFO - ----- Group  0 Round  39 -----
+11-29 05:33:05 - INFO - group 0 selected clients:[7, 9, 0, 5, 4, 6, 1, 2, 8, 3]
+11-29 05:33:12 - INFO - group 0 remaining_budget: [9.167481477204507, 9.167481477204507, 4.366516345716278, 6.748217399404653, 6.748217399404653, 6.748217399404653, 4.366516345716278, 4.366516345716278, 9.167481477204507, 6.748217399404653]
+11-29 05:33:12 - DEBUG - FIND begin::
+11-29 05:33:12 - DEBUG - cluster labels: [ 0  0 -1  0 -1  0  0 -1  0  0]
+11-29 05:33:12 - DEBUG - The benign clients: [7, 9, 5, 6, 1, 8, 3]
+11-29 05:33:12 - DEBUG - The malicious clients: [0, 4, 2]
+11-29 05:33:12 - DEBUG - ::FIND end
+11-29 05:33:12 - INFO - Group 0 training average loss: 1.101
+11-29 05:33:12 - INFO - Group 0 testing accuracy: 81.57%, loss: 0.590
+11-29 05:33:13 - INFO - Group 0 attack accuracy: 60.23%
+11-29 05:33:13 - DEBUG - Group 0 Main Accuracy:[10.0, 10.0, 48.61, 53.92, 59.67, 58.31, 66.6, 71.24, 70.47, 70.89, 73.06, 73.28, 73.32, 70.73, 73.97, 75.55, 76.14, 75.25, 75.72, 76.59, 77.68, 77.6, 77.93, 75.8, 70.8, 78.28, 77.49, 78.23, 79.27, 76.7, 78.65, 80.03, 78.66, 79.52, 80.37, 80.53, 80.93, 80.66, 81.07, 81.57]
+11-29 05:33:13 - DEBUG - Group 0 Attacker Accuracy:[90.0, 90.0, 0.0, 0.0, 7.25, 41.75, 21.39, 5.52, 19.23, 22.5, 5.18, 1.95, 20.0, 42.96, 34.03, 21.24, 24.75, 36.34, 40.99, 44.58, 41.8, 23.24, 37.26, 54.41, 70.98, 57.1, 39.2, 37.52, 47.48, 58.88, 56.96, 49.99, 59.84, 60.54, 57.14, 58.7, 60.67, 62.92, 61.39, 60.23]
+11-29 05:33:13 - DEBUG - Group 0 Privacy Cost:[3.563005738691743, 1.1935758737047175, 0.3295818707746232, 2.398233872047186, 1.2284955783260187, 0.3802748307328594, 2.004599729029306, 0.7244416130602982, 1.1728158871389658, 1.214825366863888, 1.027091486532254, 1.1621811184478466, 1.0911416377355385, 0.8559910962910031, 1.4757041317195325, 0.47753250004969594, 1.8645574462830279, 1.3096568840225036, 0.6380710484998549, 1.8011423943001663, 1.6020539952100332, 0.4804611292243699, 1.6254663647249465, 0.8057256376120288, 1.3832290698255463, 1.5164142852283362, 0.5563989674862642, 1.1310095612433155, 1.9595535702442461, 0.8383446147616382, 1.0525832034461473, 0.40909845092435937, 1.9327675580401564, 1.4140363816853565, 0.5235393439967533, 1.391060088683683, 0.8808368274357967, 1.140714695091713, 1.5553019148448008, 0.6311849686641704]
+11-29 05:33:13 - DEBUG - Group 0 Remaining Budget:[120.0, 116.43699426130826, 115.24341838760354, 114.91383651682892, 112.51560264478174, 111.28710706645572, 110.90683223572285, 108.90223250669355, 108.17779089363324, 107.00497500649428, 105.7901496396304, 104.76305815309814, 103.6008770346503, 102.50973539691475, 101.65374430062376, 100.17804016890422, 99.70050766885453, 97.8359502225715, 96.526293338549, 95.88822229004914, 94.08707989574899, 92.48502590053894, 92.00456477131458, 90.37909840658963, 89.5733727689776, 88.19014369915206, 86.67372941392372, 86.11733044643745, 84.98632088519413, 83.0267673149499, 82.18842270018826, 81.13583949674211, 80.72674104581773, 78.79397348777758, 77.37993710609223, 76.85639776209547, 75.4653376734118, 74.584500845976, 73.44378615088428, 71.88848423603947, 71.2572992673753]
+11-29 05:33:13 - INFO - Grouped global model testing accuracy: 81.57%, loss: 0.590
+11-29 05:33:13 - INFO - ________Begin Recover Group 0________
+11-29 05:33:13 - DEBUG - train_loss: True
+11-29 05:33:13 - DEBUG - remaining_budgets: False
+11-29 05:33:13 - DEBUG - The rounds in window: [0, 1, 2, 3, 4, 5]
+11-29 05:33:13 - DEBUG - KL Divergence between global models in window: [0.0011133686639368534, 0.00202214065939188, 0.003903865348547697, 0.004201942123472691, 0.004529702011495829, 0.004787414334714413]
+11-29 05:33:13 - DEBUG - Privacy Costs in window: [3.563005738691743, 1.1935758737047175, 0.3295818707746232, 2.398233872047186, 1.2284955783260187, 0.3802748307328594]
+11-29 05:33:13 - DEBUG - Final scores in window: [0.1216917  0.10494066 0.15916195 0.21626019 0.20328662 0.19465888]
+11-29 05:33:13 - DEBUG - This time choose: [3, 4, 5]
+11-29 05:33:13 - DEBUG - The old clients in round 3: [6, 7, 4, 9, 8, 5, 3, 1, 0, 2]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 3: [6, 7, 9, 8, 5, 1, 0]
+11-29 05:33:13 - DEBUG - The similarity: [0.9859882295131683, 0.9881314486265182, 0.9920347034931183, 0.9920119941234589, 0.9870569705963135, 0.9886355996131897, 0.9840122610330582]
+11-29 05:33:13 - DEBUG - The privacy budgets: [11.029876461503227, 14.84880519359504, 14.84880519359504, 14.84880519359504, 11.029876461503227, 7.495104667432352, 7.495104667432352]
+11-29 05:33:13 - DEBUG - The final scores: [0.14105737 0.15066575 0.15111713 0.1511145  0.14118096 0.13269947
+ 0.13216482]
+11-29 05:33:13 - DEBUG - Round 3 choose: [9, 8, 7, 5, 6]
+11-29 05:33:13 - DEBUG - The old clients in round 4: [1, 5, 6, 0, 7, 4, 8, 9, 3, 2]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 4: [1, 5, 6, 7, 8, 9, 3]
+11-29 05:33:13 - DEBUG - The similarity: [0.9876371771097183, 0.9887540340423584, 0.9839863479137421, 0.9897145181894302, 0.9911011755466461, 0.9924481213092804, 0.9923659861087799]
+11-29 05:33:13 - DEBUG - The privacy budgets: [7.32356299447117, 10.990026244137766, 10.990026244137766, 14.640826264687945, 14.640826264687945, 14.640826264687945, 10.990026244137766]
+11-29 05:33:13 - DEBUG - The final scores: [0.13147098 0.14030726 0.13975656 0.14908827 0.14924844 0.14940402
+ 0.14072446]
+11-29 05:33:13 - DEBUG - Round 4 choose: [9, 8, 7, 3, 5]
+11-29 05:33:13 - DEBUG - The old clients in round 5: [6, 8, 9, 2, 7, 0, 4, 3, 5, 1]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 5: [6, 8, 9, 7, 3, 5, 1]
+11-29 05:33:13 - DEBUG - The similarity: [0.9861642867326736, 0.9912624359130859, 0.9912614971399307, 0.9886551648378372, 0.9887488335371017, 0.9888419359922409, 0.987871453166008]
+11-29 05:33:13 - DEBUG - The privacy budgets: [10.931925677599196, 14.58547753517102, 14.58547753517102, 14.58547753517102, 10.931925677599196, 10.931925677599196, 7.236474305151598]
+11-29 05:33:13 - DEBUG - The final scores: [0.14005527 0.14936528 0.14936517 0.14906398 0.14035394 0.1403647
+ 0.13143166]
+11-29 05:33:13 - DEBUG - Round 5 choose: [8, 9, 7, 5, 3]
+11-29 05:33:13 - DEBUG - train_loss: True
+11-29 05:33:13 - DEBUG - remaining_budgets: False
+11-29 05:33:13 - DEBUG - The rounds in window: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+11-29 05:33:13 - DEBUG - KL Divergence between global models in window: [0.004902602639049292, 0.005010691005736589, 0.004302014131098986, 0.004918401129543781, 0.005710468161851168, 0.005572460126131773, 0.0048132226802408695, 0.00546541903167963, 0.005497905891388655, 0.00545519357547164, 0.0053832936100661755, 0.005384324584156275, 0.004634144250303507, 0.004930282477289438, 0.004663691855967045]
+11-29 05:33:13 - DEBUG - Privacy Costs in window: [2.004599729029306, 0.7244416130602982, 1.1728158871389658, 1.214825366863888, 1.027091486532254, 1.1621811184478466, 1.0911416377355385, 0.8559910962910031, 1.4757041317195325, 0.47753250004969594, 1.8645574462830279, 1.3096568840225036, 0.6380710484998549, 1.8011423943001663, 1.6020539952100332]
+11-29 05:33:13 - DEBUG - Final scores in window: [0.07293598 0.0601659  0.0576367  0.06452654 0.07075585 0.07078197
+ 0.06208591 0.06634048 0.07340761 0.06212493 0.07643297 0.07041934
+ 0.05529786 0.07101602 0.06607195]
+11-29 05:33:13 - DEBUG - This time choose: [6, 10, 11, 14, 16, 17, 19]
+11-29 05:33:13 - DEBUG - The old clients in round 6: [7, 0, 4, 1, 6, 5, 9, 8, 3, 2]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 6: [7, 1, 6, 5, 9, 8, 3]
+11-29 05:33:13 - DEBUG - The similarity: [0.9913880079984665, 0.9882838129997253, 0.9895400851964951, 0.9890686422586441, 0.9914066642522812, 0.9914244711399078, 0.9915618896484375]
+11-29 05:33:13 - DEBUG - The privacy budgets: [14.264128362355732, 7.172553240787592, 10.59843584956454, 10.59843584956454, 14.264128362355732, 14.264128362355732, 10.59843584956454]
+11-29 05:33:13 - DEBUG - The final scores: [0.14929439 0.13158893 0.14011421 0.14005981 0.14929654 0.14929859
+ 0.14034752]
+11-29 05:33:13 - DEBUG - Round 6 choose: [8, 9, 7, 3, 6]
+11-29 05:33:13 - DEBUG - The old clients in round 10: [2, 5, 3, 7, 4, 8, 9, 1, 0, 6]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 10: [5, 3, 7, 8, 9, 1]
+11-29 05:33:13 - DEBUG - The similarity: [0.9915512651205063, 0.9941593408584595, 0.9936284422874451, 0.9949331432580948, 0.9924028366804123, 0.9861851185560226]
+11-29 05:33:13 - DEBUG - The privacy budgets: [10.137830212870673, 10.137830212870673, 13.655142702123374, 13.655142702123374, 13.655142702123374, 6.775820862499219]
+11-29 05:33:13 - DEBUG - The final scores: [0.1630635  0.16341399 0.17368511 0.17386045 0.1735204  0.15245654]
+11-29 05:33:13 - DEBUG - Round 10 choose: [8, 7, 9, 3]
+11-29 05:33:13 - DEBUG - The old clients in round 11: [8, 3, 5, 9, 2, 6, 1, 7, 4, 0]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 11: [8, 3, 5, 9, 1, 7]
+11-29 05:33:13 - DEBUG - The similarity: [0.9951386451721191, 0.9930895417928696, 0.9917617291212082, 0.9926568865776062, 0.985363095998764, 0.9925733804702759]
+11-29 05:33:13 - DEBUG - The privacy budgets: [13.460650158764206, 10.048928261641588, 10.048928261641588, 13.460650158764206, 6.707971288607496, 13.460650158764206]
+11-29 05:33:13 - DEBUG - The final scores: [0.17385578 0.16342452 0.16324601 0.17352214 0.15244064 0.17351091]
+11-29 05:33:13 - DEBUG - Round 11 choose: [8, 9, 7, 3]
+11-29 05:33:13 - DEBUG - The old clients in round 14: [0, 1, 8, 3, 7, 6, 4, 9, 2, 5]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 14: [1, 8, 7, 6, 9, 5]
+11-29 05:33:13 - DEBUG - The similarity: [0.9883430749177933, 0.994199126958847, 0.9942604750394821, 0.9866216778755188, 0.9917618185281754, 0.9936213940382004]
+11-29 05:33:13 - DEBUG - The privacy budgets: [6.409905753075131, 12.904650736903804, 12.904650736903804, 9.671992117526079, 12.904650736903804, 9.671992117526079]
+11-29 05:33:13 - DEBUG - The final scores: [0.15279869 0.17373501 0.17374326 0.16268724 0.17340724 0.16362857]
+11-29 05:33:13 - DEBUG - Round 14 choose: [7, 8, 9, 5]
+11-29 05:33:13 - DEBUG - The old clients in round 16: [6, 1, 2, 7, 9, 3, 8, 4, 0, 5]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 16: [6, 1, 7, 9, 8, 5]
+11-29 05:33:13 - DEBUG - The similarity: [0.9922112822532654, 0.9900098294019699, 0.9932591021060944, 0.9932216852903366, 0.9944304972887039, 0.9913381189107895]
+11-29 05:33:13 - DEBUG - The privacy budgets: [9.371675175446505, 6.260019752882705, 12.603625736563854, 12.603625736563854, 12.603625736563854, 9.371675175446505]
+11-29 05:33:13 - DEBUG - The final scores: [0.16314573 0.15294247 0.17357701 0.17357198 0.17373439 0.16302842]
+11-29 05:33:13 - DEBUG - Round 16 choose: [8, 7, 9, 6]
+11-29 05:33:13 - DEBUG - The old clients in round 17: [2, 0, 7, 4, 6, 9, 3, 5, 1, 8]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 17: [7, 6, 9, 5, 1, 8]
+11-29 05:33:13 - DEBUG - The similarity: [0.9908690750598907, 0.9911634922027588, 0.9957623034715652, 0.9888646304607391, 0.9938603937625885, 0.9957885295152664]
+11-29 05:33:13 - DEBUG - The privacy budgets: [12.36392359702701, 9.331604453827994, 12.36392359702701, 9.331604453827994, 6.152428058236216, 12.36392359702701]
+11-29 05:33:13 - DEBUG - The final scores: [0.17302827 0.16327151 0.17368549 0.16296274 0.15336299 0.17368901]
+11-29 05:33:13 - DEBUG - Round 17 choose: [8, 9, 7, 6]
+11-29 05:33:13 - DEBUG - The old clients in round 19: [1, 5, 4, 8, 6, 7, 2, 9, 0, 3]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 19: [5, 8, 6, 7, 9, 3]
+11-29 05:33:13 - DEBUG - The similarity: [0.9915970265865326, 0.9972084760665894, 0.9902293235063553, 0.9947642385959625, 0.9959795922040939, 0.9940041601657867]
+11-29 05:33:13 - DEBUG - The privacy budgets: [8.973072568367472, 12.150492583167795, 8.973072568367472, 12.150492583167795, 12.150492583167795, 8.973072568367472]
+11-29 05:33:13 - DEBUG - The final scores: [0.16133516 0.17211594 0.16115169 0.17178806 0.17195109 0.16165806]
+11-29 05:33:13 - DEBUG - Round 19 choose: [8, 9, 7, 3]
+11-29 05:33:13 - DEBUG - train_loss: False
+11-29 05:33:13 - DEBUG - remaining_budgets: True
+11-29 05:33:13 - DEBUG - The rounds in window: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]
+11-29 05:33:13 - DEBUG - KL Divergence between global models in window: [0.005423904862254858, 0.0046304743736982346, 0.005533177405595779, 0.005081680603325367, 0.0043457369320094585, 0.005033574532717466, 0.004679979290813208, 0.004637389909476042, 0.005043142940849066, 0.004655941389501095, 0.0047215563245117664, 0.004388417582958937, 0.0057095312513411045, 0.004727971740067005, 0.00567838829010725, 0.004646156914532185, 0.0054179225116968155]
+11-29 05:33:13 - DEBUG - Privacy Costs in window: [0.4804611292243699, 1.6254663647249465, 0.8057256376120288, 1.3832290698255463, 1.5164142852283362, 0.5563989674862642, 1.1310095612433155, 1.9595535702442461, 0.8383446147616382, 1.0525832034461473, 0.40909845092435937, 1.9327675580401564, 1.4140363816853565, 0.5235393439967533, 1.391060088683683, 0.8808368274357967, 1.140714695091713]
+11-29 05:33:13 - DEBUG - Final scores in window: [0.05648541 0.06098731 0.06093814 0.06272209 0.0571415  0.05358124
+ 0.05626326 0.06456198 0.0566334  0.05521154 0.04907496 0.06191945
+ 0.06900004 0.05033784 0.06846336 0.05331481 0.06336366]
+11-29 05:33:13 - DEBUG - This time choose: [22, 23, 24, 28, 32, 33, 35, 37]
+11-29 05:33:13 - DEBUG - The old clients in round 22: [0, 6, 8, 4, 5, 3, 1, 2, 7, 9]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 22: [6, 8, 5, 3, 1, 7, 9]
+11-29 05:33:13 - DEBUG - The similarity: [0.9903033673763275, 0.9960174411535263, 0.9954074919223785, 0.9953902810811996, 0.9954150915145874, 0.9960681349039078, 0.9948121011257172]
+11-29 05:33:13 - DEBUG - The privacy budgets: [8.625645480513231, 11.626181176118632, 8.625645480513231, 8.625645480513231, 5.725263843054501, 11.626181176118632, 11.626181176118632]
+11-29 05:33:13 - DEBUG - The final scores: [0.13972147 0.14940472 0.14030787 0.14030589 0.13158326 0.14941055
+ 0.14926625]
+11-29 05:33:13 - DEBUG - Round 22 choose: [7, 8, 9, 5, 3]
+11-29 05:33:13 - DEBUG - The old clients in round 23: [7, 5, 3, 0, 2, 9, 8, 4, 6, 1]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 23: [7, 5, 3, 8, 6, 1]
+11-29 05:33:13 - DEBUG - The similarity: [0.9949104934930801, 0.9905395954847336, 0.9942497909069061, 0.9948491901159286, 0.9930391013622284, 0.9944046586751938]
+11-29 05:33:13 - DEBUG - The privacy budgets: [11.617729625790687, 8.544930581545218, 8.544930581545218, 11.617729625790687, 8.544930581545218, 5.640440453057365]
+11-29 05:33:13 - DEBUG - The final scores: [0.1761259  0.16426529 0.16476313 0.17611768 0.16460068 0.15412732]
+11-29 05:33:13 - DEBUG - Round 23 choose: [7, 8, 3, 6]
+11-29 05:33:13 - DEBUG - The old clients in round 24: [0, 5, 1, 8, 3, 9, 4, 2, 6, 7]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 24: [5, 1, 8, 3, 2, 6, 7]
+11-29 05:33:13 - DEBUG - The similarity: [0.990435853600502, 0.9929089397192001, 0.9947411566972733, 0.9953589141368866, 0.990668311715126, 0.9920923858880997, 0.9935299158096313]
+11-29 05:33:13 - DEBUG - The privacy budgets: [8.478321508316295, 5.570390897916156, 11.325261908338572, 8.478321508316295, 5.570390897916156, 8.478321508316295, 11.325261908338572]
+11-29 05:33:13 - DEBUG - The final scores: [0.14264162 0.13310657 0.15275099 0.14320832 0.13284864 0.1428323
+ 0.15261156]
+11-29 05:33:13 - DEBUG - Round 24 choose: [8, 7, 3, 6, 5]
+11-29 05:33:13 - DEBUG - The old clients in round 28: [9, 2, 7, 6, 8, 5, 1, 4, 3, 0]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 28: [9, 7, 6, 8, 5, 1, 3]
+11-29 05:33:13 - DEBUG - The similarity: [0.9950795471668243, 0.9950120151042938, 0.9909742325544357, 0.9963439404964447, 0.9945499449968338, 0.9921455979347229, 0.9919769912958145]
+11-29 05:33:13 - DEBUG - The privacy budgets: [10.612827570553343, 10.612827570553343, 7.8874596918361, 10.612827570553343, 7.8874596918361, 5.232284548231389, 7.8874596918361]
+11-29 05:33:13 - DEBUG - The final scores: [0.14939042 0.14938266 0.13994339 0.14953584 0.14035462 0.13133436
+ 0.14005871]
+11-29 05:33:13 - DEBUG - Round 28 choose: [8, 9, 7, 5, 3]
+11-29 05:33:13 - DEBUG - The old clients in round 32: [6, 2, 8, 9, 4, 3, 7, 1, 0, 5]
+11-29 05:33:13 - DEBUG - The aggregated clients in round 32: [6, 8, 9, 3, 7, 1, 0, 5]
+11-29 05:33:13 - DEBUG - The similarity: [0.9927913546562195, 0.9938150942325592, 0.9951082617044449, 0.9932699054479599, 0.9938984364271164, 0.9908947646617889, 0.9898134618997574, 0.9933057129383087]
+11-29 05:33:13 - DEBUG - The privacy budgets: [7.473222693880468, 10.09914986174726, 10.09914986174726, 7.473222693880468, 10.09914986174726, 4.925385153753821, 4.925385153753821, 7.473222693880468]
+11-29 05:33:13 - DEBUG - The final scores: [0.12388124 0.1323782  0.13250844 0.12392944 0.13238659 0.11554598
+ 0.11543707 0.12393304]
+11-29 05:33:13 - DEBUG - Round 32 choose: [9, 7, 8, 5, 3, 6]
+11-29 05:33:14 - DEBUG - The old clients in round 33: [3, 7, 4, 0, 9, 6, 5, 2, 1, 8]
+11-29 05:33:14 - DEBUG - The aggregated clients in round 33: [3, 7, 6, 5, 1, 8]
+11-29 05:33:14 - DEBUG - The similarity: [0.9935099929571152, 0.9953528195619583, 0.9916454255580902, 0.9922561943531036, 0.9950896799564362, 0.9939974695444107]
+11-29 05:33:14 - DEBUG - The privacy budgets: [7.414839540418018, 9.882787479050137, 7.414839540418018, 7.414839540418018, 4.834243657260087, 9.882787479050137]
+11-29 05:33:14 - DEBUG - The final scores: [0.16497299 0.17575707 0.16472279 0.16480474 0.15416721 0.1755752 ]
+11-29 05:33:14 - DEBUG - Round 33 choose: [7, 8, 3, 5]
+11-29 05:33:14 - DEBUG - The old clients in round 35: [3, 6, 9, 2, 5, 1, 4, 8, 0, 7]
+11-29 05:33:14 - DEBUG - The aggregated clients in round 35: [3, 6, 5, 1, 8, 7]
+11-29 05:33:14 - DEBUG - The similarity: [0.9936338365077972, 0.9943373501300812, 0.9948279857635498, 0.9951933920383453, 0.9965968430042267, 0.9966551065444946]
+11-29 05:33:14 - DEBUG - The privacy budgets: [7.161036374134708, 7.161036374134708, 7.161036374134708, 4.695325993702724, 9.679250614133803, 9.679250614133803]
+11-29 05:33:14 - DEBUG - The final scores: [0.16457406 0.16466832 0.16473405 0.15395351 0.17603113 0.17603893]
+11-29 05:33:14 - DEBUG - Round 35 choose: [7, 8, 5, 6]
+11-29 05:33:14 - DEBUG - The old clients in round 37: [9, 6, 1, 0, 4, 5, 3, 8, 7, 2]
+11-29 05:33:14 - DEBUG - The aggregated clients in round 37: [9, 6, 1, 3, 8, 7]
+11-29 05:33:14 - DEBUG - The similarity: [0.9953877627849579, 0.9944999068975449, 0.9952893257141113, 0.9974496960639954, 0.9979227036237717, 0.9967129975557327]
+11-29 05:33:14 - DEBUG - The privacy budgets: [9.362941322589865, 6.995390797266395, 4.533151328908611, 6.995390797266395, 9.362941322589865, 9.362941322589865]
+11-29 05:33:14 - DEBUG - The final scores: [0.17339653 0.16311932 0.15266032 0.16351412 0.17373581 0.1735739 ]
+11-29 05:33:14 - DEBUG - Round 37 choose: [8, 7, 9, 3]
+11-29 05:33:14 - DEBUG - train_loss: False
+11-29 05:33:14 - DEBUG - remaining_budgets: False
+11-29 05:33:14 - DEBUG - The rounds in window: [38, 39]
+11-29 05:33:14 - DEBUG - KL Divergence between global models in window: [0.004619905259460211, 0.004602185916155577]
+11-29 05:33:14 - DEBUG - Privacy Costs in window: [1.5553019148448008, 0.6311849686641704]
+11-29 05:33:14 - DEBUG - Final scores in window: [0.54303348 0.45696652]
+11-29 05:33:14 - DEBUG - This time choose: [38]
+11-29 05:33:14 - DEBUG - The old clients in round 38: [7, 4, 8, 6, 2, 3, 5, 9, 0, 1]
+11-29 05:33:14 - DEBUG - The aggregated clients in round 38: [7, 8, 6, 3, 5, 9, 1]
+11-29 05:33:14 - DEBUG - The similarity: [0.9979776740074158, 0.9979284405708313, 0.9957118630409241, 0.9949639141559601, 0.9962080866098404, 0.9978709667921066, 0.9951854944229126]
+11-29 05:33:14 - DEBUG - The privacy budgets: [9.17812716340805, 9.17812716340805, 6.790889591912036, 6.790889591912036, 6.790889591912036, 9.17812716340805, 4.442478428843543]
+11-29 05:33:14 - DEBUG - The final scores: [0.14951429 0.14950865 0.14013407 0.14004829 0.14019098 0.14950206
+ 0.13110166]
+11-29 05:33:14 - DEBUG - Round 38 choose: [7, 8, 9, 5, 6]
+11-29 05:33:14 - INFO - DIARY select rounds: [3, 4, 5, 6, 10, 11, 14, 16, 17, 19, 22, 23, 24, 28, 32, 33, 35, 37, 38]
+11-29 05:33:14 - INFO - DIARY select clients: [[9, 8, 7, 5, 6], [9, 8, 7, 3, 5], [8, 9, 7, 5, 3], [8, 9, 7, 3, 6], [8, 7, 9, 3], [8, 9, 7, 3], [7, 8, 9, 5], [8, 7, 9, 6], [8, 9, 7, 6], [8, 9, 7, 3], [7, 8, 9, 5, 3], [7, 8, 3, 6], [8, 7, 3, 6, 5], [8, 9, 7, 5, 3], [9, 7, 8, 5, 3, 6], [7, 8, 3, 5], [7, 8, 5, 6], [8, 7, 9, 3], [7, 8, 9, 5, 6]]
+11-29 05:33:14 - INFO - ----- DIARY Recover Round   0  -----
+11-29 05:33:14 - INFO - remaining client:[9, 8, 7, 5]
+11-29 05:33:14 - INFO - remaining_budget: [9.167481477204507, 9.167481477204507, 9.167481477204507, 6.748217399404653]
+11-29 05:33:14 - INFO - Training average loss: 0.000
+11-29 05:33:14 - INFO - Testing accuracy: 52.79%, loss: 2.057
+11-29 05:33:15 - INFO - Attack accuracy: 0.00%
+11-29 05:33:15 - INFO - ----- DIARY Recover Round   1  -----
+11-29 05:33:15 - INFO - remaining client:[9, 8, 7, 3, 5]
+11-29 05:33:18 - INFO - remaining_budget: [8.821782664309175, 8.821782664309175, 8.821782664309175, 6.6020170414427275, 6.6020170414427275]
+11-29 05:33:18 - INFO - Training average loss: 1.989
+11-29 05:33:18 - INFO - Testing accuracy: 62.24%, loss: 1.715
+11-29 05:33:19 - INFO - Attack accuracy: 0.00%
+11-29 05:33:19 - INFO - ----- DIARY Recover Round   2  -----
+11-29 05:33:19 - INFO - remaining client:[8, 9, 7, 5, 3]
+11-29 05:33:22 - INFO - remaining_budget: [8.524957418671335, 8.524957418671335, 8.524957418671335, 6.314387194242704, 6.314387194242704]
+11-29 05:33:22 - INFO - Training average loss: 1.604
+11-29 05:33:23 - INFO - Testing accuracy: 64.84%, loss: 1.095
+11-29 05:33:24 - INFO - Attack accuracy: 0.00%
+11-29 05:33:24 - INFO - ----- DIARY Recover Round   3  -----
+11-29 05:33:24 - INFO - remaining client:[8, 9, 7, 3]
+11-29 05:33:26 - INFO - remaining_budget: [8.242820682708707, 8.242820682708707, 8.242820682708707, 6.176889814199641]
+11-29 05:33:26 - INFO - Training average loss: 0.977
+11-29 05:33:27 - INFO - Testing accuracy: 62.91%, loss: 1.140
+11-29 05:33:28 - INFO - Attack accuracy: 24.93%
+11-29 05:33:28 - INFO - ----- DIARY Recover Round   4  -----
+11-29 05:33:28 - INFO - remaining client:[8, 7, 9, 3]
+11-29 05:33:31 - INFO - remaining_budget: [8.089326352790824, 8.089326352790824, 8.089326352790824, 5.899877468363083]
+11-29 05:33:31 - INFO - Training average loss: 1.079
+11-29 05:33:31 - INFO - Testing accuracy: 67.93%, loss: 0.870
+11-29 05:33:32 - INFO - Attack accuracy: 13.60%
+11-29 05:33:32 - INFO - ----- DIARY Recover Round   5  -----
+11-29 05:33:32 - INFO - remaining client:[8, 9, 7, 3]
+11-29 05:33:35 - INFO - remaining_budget: [7.797487467628827, 7.797487467628827, 7.797487467628827, 5.782790619678512]
+11-29 05:33:35 - INFO - Training average loss: 0.802
+11-29 05:33:35 - INFO - Testing accuracy: 71.08%, loss: 0.820
+11-29 05:33:36 - INFO - Attack accuracy: 0.18%
+11-29 05:33:36 - INFO - ----- DIARY Recover Round   6  -----
+11-29 05:33:36 - INFO - remaining client:[7, 8, 9, 5]
+11-29 05:33:39 - INFO - remaining_budget: [7.5150287434886085, 7.5150287434886085, 7.5150287434886085, 6.176889814199641]
+11-29 05:33:39 - INFO - Training average loss: 0.803
+11-29 05:33:39 - INFO - Testing accuracy: 73.81%, loss: 0.785
+11-29 05:33:41 - INFO - Attack accuracy: 2.64%
+11-29 05:33:41 - INFO - ----- DIARY Recover Round   7  -----
+11-29 05:33:41 - INFO - remaining client:[8, 7, 9]
+11-29 05:33:43 - INFO - remaining_budget: [7.213511268771127, 7.213511268771127, 7.213511268771127]
+11-29 05:33:43 - INFO - Training average loss: 0.774
+11-29 05:33:43 - INFO - Testing accuracy: 73.90%, loss: 0.786
+11-29 05:33:45 - INFO - Attack accuracy: 8.48%
+11-29 05:33:45 - INFO - ----- DIARY Recover Round   8  -----
+11-29 05:33:45 - INFO - remaining client:[8, 9, 7]
+11-29 05:33:47 - INFO - remaining_budget: [7.072891547819323, 7.072891547819323, 7.072891547819323]
+11-29 05:33:47 - INFO - Training average loss: 0.752
+11-29 05:33:48 - INFO - Testing accuracy: 75.22%, loss: 0.735
+11-29 05:33:49 - INFO - Attack accuracy: 6.43%
+11-29 05:33:49 - INFO - ----- DIARY Recover Round   9  -----
+11-29 05:33:49 - INFO - remaining client:[8, 9, 7, 3]
+11-29 05:33:52 - INFO - remaining_budget: [6.801493643250973, 6.801493643250973, 6.801493643250973, 5.645693144495902]
+11-29 05:33:52 - INFO - Training average loss: 0.714
+11-29 05:33:52 - INFO - Testing accuracy: 76.16%, loss: 0.738
+11-29 05:33:54 - INFO - Attack accuracy: 2.49%
+11-29 05:33:54 - INFO - ----- DIARY Recover Round  10  -----
+11-29 05:33:54 - INFO - remaining client:[7, 8, 9, 5, 3]
+11-29 05:33:58 - INFO - remaining_budget: [6.489451055036035, 6.489451055036035, 6.489451055036035, 5.899877468363083, 5.374261959508001]
+11-29 05:33:58 - INFO - Training average loss: 0.701
+11-29 05:33:58 - INFO - Testing accuracy: 75.85%, loss: 0.777
+11-29 05:33:59 - INFO - Attack accuracy: 4.26%
+11-29 05:33:59 - INFO - ----- DIARY Recover Round  11  -----
+11-29 05:33:59 - INFO - remaining client:[7, 8, 3]
+11-29 05:34:02 - INFO - remaining_budget: [6.223094707960037, 6.223094707960037, 5.231847870407916]
+11-29 05:34:02 - INFO - Training average loss: 0.736
+11-29 05:34:02 - INFO - Testing accuracy: 76.35%, loss: 0.760
+11-29 05:34:04 - INFO - Attack accuracy: 4.85%
+11-29 05:34:04 - INFO - ----- DIARY Recover Round  12  -----
+11-29 05:34:04 - INFO - remaining client:[8, 7, 3, 5]
+11-29 05:34:07 - INFO - remaining_budget: [6.038924088902187, 6.038924088902187, 4.968969202330249, 5.782790619678512]
+11-29 05:34:07 - INFO - Training average loss: 0.742
+11-29 05:34:08 - INFO - Testing accuracy: 77.33%, loss: 0.722
+11-29 05:34:09 - INFO - Attack accuracy: 3.88%
+11-29 05:34:09 - INFO - ----- DIARY Recover Round  13  -----
+11-29 05:34:09 - INFO - remaining client:[8, 9, 7, 5, 3]
+11-29 05:34:13 - INFO - remaining_budget: [5.778072424986258, 6.223094707960037, 5.778072424986258, 5.645693144495902, 4.825487063655425]
+11-29 05:34:13 - INFO - Training average loss: 0.703
+11-29 05:34:14 - INFO - Testing accuracy: 77.68%, loss: 0.709
+11-29 05:34:15 - INFO - Attack accuracy: 3.20%
+11-29 05:34:15 - INFO - ----- DIARY Recover Round  14  -----
+11-29 05:34:15 - INFO - remaining client:[9, 7, 8, 5, 3]
+11-29 05:34:20 - INFO - remaining_budget: [6.038924088902187, 5.513641872137221, 5.513641872137221, 5.374261959508001, 4.566514985320871]
+11-29 05:34:20 - INFO - Training average loss: 0.681
+11-29 05:34:20 - INFO - Testing accuracy: 78.21%, loss: 0.704
+11-29 05:34:21 - INFO - Attack accuracy: 3.00%
+11-29 05:34:21 - INFO - ----- DIARY Recover Round  15  -----
+11-29 05:34:21 - INFO - remaining client:[7, 8, 3, 5]
+11-29 05:34:26 - INFO - remaining_budget: [5.202080109364859, 5.202080109364859, 4.421993549811424, 5.231847870407916]
+11-29 05:34:26 - INFO - Training average loss: 0.672
+11-29 05:34:26 - INFO - Testing accuracy: 78.63%, loss: 0.686
+11-29 05:34:27 - INFO - Attack accuracy: 3.21%
+11-29 05:34:27 - INFO - ----- DIARY Recover Round  16  -----
+11-29 05:34:27 - INFO - remaining client:[7, 8, 5]
+11-29 05:34:31 - INFO - remaining_budget: [5.05742114039565, 5.05742114039565, 4.968969202330249]
+11-29 05:34:31 - INFO - Training average loss: 0.682
+11-29 05:34:31 - INFO - Testing accuracy: 79.21%, loss: 0.662
+11-29 05:34:32 - INFO - Attack accuracy: 3.25%
+11-29 05:34:32 - INFO - ----- DIARY Recover Round  17  -----
+11-29 05:34:32 - INFO - remaining client:[8, 7, 9, 3]
+11-29 05:34:37 - INFO - remaining_budget: [4.804601114148696, 4.804601114148696, 5.778072424986258, 4.3232331589296935]
+11-29 05:34:37 - INFO - Training average loss: 0.634
+11-29 05:34:38 - INFO - Testing accuracy: 79.77%, loss: 0.649
+11-29 05:34:39 - INFO - Attack accuracy: 3.13%
+11-29 05:34:39 - INFO - ----- DIARY Recover Round  18  -----
+11-29 05:34:39 - INFO - remaining client:[7, 8, 9, 5]
+11-29 05:34:44 - INFO - remaining_budget: [4.494047474739224, 4.494047474739224, 5.513641872137221, 4.825487063655425]
+11-29 05:34:44 - INFO - Training average loss: 0.606
+11-29 05:34:44 - INFO - Testing accuracy: 80.09%, loss: 0.640
+11-29 05:34:45 - INFO - Attack accuracy: 2.76%
+11-29 05:34:45 - INFO - ----- The recover process end -----
+11-29 05:34:45 - INFO - Total time cost: 61.54240274429321s
+11-29 05:34:45 - DEBUG - Main Accuracy:[52.79, 62.24, 64.84, 62.91, 67.93, 71.08, 73.81, 73.9, 75.22, 76.16, 75.85, 76.35, 77.33, 77.68, 78.21, 78.63, 79.21, 79.77, 80.09]
+11-29 05:34:45 - DEBUG - Backdoor Accuracy:[0.0, 0.0, 0.0, 24.93, 13.6, 0.18, 2.64, 8.48, 6.43, 2.49, 4.26, 4.85, 3.88, 3.2, 3.0, 3.21, 3.25, 3.13, 2.76]
+11-29 05:34:46 - INFO - Recovered grouped global model testing accuracy: 80.09%, loss: 0.640
+11-29 05:34:47 - INFO - Attack accuracy: 2.76%
