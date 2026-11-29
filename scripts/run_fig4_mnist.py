@@ -4,7 +4,6 @@ import argparse
 import ast
 import csv
 import re
-import shutil
 import statistics
 import subprocess
 import sys
@@ -111,9 +110,6 @@ def main():
 
     expected_rounds = fl_config['rounds']
     method = 'find' if fl_config['with_defense'] else 'dpfl'
-    recover_name = fl_config.get('recover', 'DIARY')
-    source_log = project_root / 'logs' / dataset / f'{recover_name}.log'
-
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     result_dir = (project_root / args.output_dir / f'{dataset}_{method}_{timestamp}').resolve()
     result_dir.mkdir(parents=True, exist_ok=False)
@@ -127,20 +123,19 @@ def main():
             flush=True,
         )
         console_log = result_dir / f'run_{run_index}_console.log'
+        saved_log = result_dir / f'run_{run_index}.log'
         with console_log.open('w', encoding='utf-8') as console_stream:
             subprocess.run(
-                [sys.executable, 'main.py', '--config', str(config_path)],
+                [sys.executable, 'main.py', '--config', str(config_path),
+                 '--log-file', str(saved_log)],
                 cwd=project_root,
                 stdout=console_stream,
                 stderr=subprocess.STDOUT,
                 check=True,
             )
 
-        if not source_log.is_file():
-            raise FileNotFoundError(f'Expected training log was not created: {source_log}')
-
-        saved_log = result_dir / f'run_{run_index}.log'
-        shutil.copy2(source_log, saved_log)
+        if not saved_log.is_file():
+            raise FileNotFoundError(f'Expected training log was not created: {saved_log}')
         log_text = saved_log.read_text(encoding='utf-8')
         console_text = console_log.read_text(encoding='utf-8')
         try:

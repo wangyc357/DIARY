@@ -10,6 +10,7 @@ from src.utils import parse_yaml, setup_logger
 # get the config file path
 parser = argparse.ArgumentParser()
 parser.add_argument('--config', type=str, default='config/test/fmnist.yaml', help='the path of config file')
+parser.add_argument('--log-file', type=str, help='write this run log to the given path')
 parser.add_argument('--set', action='append', default=[], metavar='KEY=VALUE',
                     help='override a merged config value, e.g. Fed_dp.noise_config.type=CN')
 args = parser.parse_args()
@@ -29,10 +30,10 @@ for override in args.set:
     if not isinstance(target, dict) or parts[-1] not in target:
         parser.error(f'unknown config key: {key}')
     target[parts[-1]] = yaml.safe_load(value)
-log_file_path = os.path.join('./logs', config['Dataset']['name'])
-if not os.path.exists(log_file_path):
-    os.makedirs(log_file_path)
-logger = setup_logger(log_file_path + f'/{config["Recover"]["name"]}.log')
+log_file = args.log_file or os.path.join('./logs', config['Dataset']['name'],
+                                         f'{config["Recover"]["name"]}.log')
+os.makedirs(os.path.dirname(os.path.abspath(log_file)), exist_ok=True)
+logger = setup_logger(log_file)
 
 # get the dataset
 train_dataset, test_dataset = getattr(baseloader, config['Dataset']['name'])(**config['Dataset']['args'])

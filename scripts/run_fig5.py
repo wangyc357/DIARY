@@ -4,7 +4,6 @@ import argparse
 import csv
 import json
 import re
-import shutil
 import statistics
 import subprocess
 import sys
@@ -107,7 +106,6 @@ def run_experiment(args, root, config_path, config, budget, selected_method):
         method = dp_config['noise_config']['type'].upper()
         if method == 'IPLN' and recover_config['recalculate_noise']:
             method = 'DIPLN'
-    source_log = root / 'logs' / dataset / f'{recovery}.log'
     output_root = (root / args.output_dir).resolve()
     output_root.mkdir(parents=True, exist_ok=True)
     label = f'{dataset}_{budget}_{method}' if budget else f'{dataset}_{method}'
@@ -117,21 +115,20 @@ def run_experiment(args, root, config_path, config, budget, selected_method):
     all_rows = []
     for run_number in range(1, args.runs + 1):
         console_log = result_dir / f'run_{run_number}_console.log'
+        saved_log = result_dir / f'run_{run_number}.log'
         print(f'[{run_number}/{args.runs}] {dataset}-{method}: running...', flush=True)
         with console_log.open('w', encoding='utf-8') as stream:
             process = subprocess.run(
-                [sys.executable, 'main.py', '--config', str(config_path), *overrides],
+                [sys.executable, 'main.py', '--config', str(config_path),
+                 '--log-file', str(saved_log), *overrides],
                 cwd=root, stdout=stream, stderr=subprocess.STDOUT, check=False,
             )
-        if source_log.is_file():
-            saved_log = result_dir / f'run_{run_number}.log'
-            shutil.copy2(source_log, saved_log)
         if process.returncode:
             raise RuntimeError(
                 f'Run {run_number} failed (exit {process.returncode}); see {console_log}'
             )
-        if not source_log.is_file():
-            raise FileNotFoundError(f'Run {run_number} did not create {source_log}')
+        if not saved_log.is_file():
+            raise FileNotFoundError(f'Run {run_number} did not create {saved_log}')
         log_text = saved_log.read_text(encoding='utf-8')
         rows = accuracy_rows(log_text, run_number)
         if not rows:
