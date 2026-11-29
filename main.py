@@ -1,6 +1,7 @@
 import os
 import argparse
 import warnings
+import yaml
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 from src import model, baseloader, sampler, selector, flalgo
@@ -9,10 +10,25 @@ from src.utils import parse_yaml, setup_logger
 # get the config file path
 parser = argparse.ArgumentParser()
 parser.add_argument('--config', type=str, default='config/test/fmnist.yaml', help='the path of config file')
+parser.add_argument('--set', action='append', default=[], metavar='KEY=VALUE',
+                    help='override a merged config value, e.g. Fed_dp.noise_config.type=CN')
 args = parser.parse_args()
 
 # load the config file
 config = parse_yaml(args.config)
+for override in args.set:
+    if '=' not in override:
+        parser.error(f'expected KEY=VALUE for --set, got {override!r}')
+    key, value = override.split('=', 1)
+    parts = key.split('.')
+    target = config
+    for part in parts[:-1]:
+        if not isinstance(target, dict) or part not in target:
+            parser.error(f'unknown config key: {key}')
+        target = target[part]
+    if not isinstance(target, dict) or parts[-1] not in target:
+        parser.error(f'unknown config key: {key}')
+    target[parts[-1]] = yaml.safe_load(value)
 log_file_path = os.path.join('./logs', config['Dataset']['name'])
 if not os.path.exists(log_file_path):
     os.makedirs(log_file_path)
