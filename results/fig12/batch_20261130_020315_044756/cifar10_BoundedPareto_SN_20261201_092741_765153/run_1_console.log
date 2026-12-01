@@ -1,0 +1,28 @@
+12-01 09:27:44 - INFO - Total budgets for clients: [15.471339822247039, 12.902019174523923, 12.050802116504185, 12.033312954600412, 12.193306712530417, 12.038819434003857, 12.179476030044288, 16.12474934640968, 16.789760232800298, 12.08195124453345]
+Traceback (most recent call last):
+  File "/path/in/container/DIARY/main.py", line 56, in <module>
+    server = getattr(flalgo, config['FL']['name'])(global_model, selector, train_dataset,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/path/in/container/DIARY/src/flalgo/grouped_fedavg.py", line 43, in __init__
+    super().__init__(*args, **kwargs)
+  File "/path/in/container/DIARY/src/flalgo/fedavg.py", line 53, in __init__
+    self.initial_clients()
+  File "/path/in/container/DIARY/src/flalgo/fedavg.py", line 76, in initial_clients
+    noise = get_noise_multiplier_with_fed_dp(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/path/in/container/DIARY/opacus/accountants/utils.py", line 185, in get_noise_multiplier_with_fed_dp
+    _, eps_g = get_privacy_spent(privacy_costs, deltas, delta_g, eta)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/path/in/container/DIARY/opacus/accountants/utils.py", line 95, in get_privacy_spent
+    a_g, epsilon_g = binary_search_epsilon_g(eps_0, len(privacy_costs),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/path/in/container/DIARY/opacus/accountants/feddp.py", line 87, in binary_search_epsilon_g
+    result = calculate_optcomp(k, epsilons, deltas, m, eps_0, delta_g, a_i)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/path/in/container/DIARY/opacus/accountants/feddp.py", line 62, in calculate_optcomp
+    F_1 = F_dp(k, B, a_i, values_1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/path/in/container/DIARY/opacus/accountants/feddp.py", line 44, in F_dp
+    dp[i][j] = dp[i - 1][j] + wr * dp[i - 1][j - ar]
+    ~~~~~^^^
+KeyboardInterrupt
