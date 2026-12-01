@@ -349,6 +349,9 @@ class GroupedFedAvg(FedAvg):
             f'Grouped global model testing accuracy: {test_accuracy:.2f}%, '
             f'loss: {test_loss:.3f}'
         )
+        if self.config['FL']['with_attack']:
+            attack_accuracy = self.eval_attack()
+            logger.info(f'Grouped global model attack accuracy: {attack_accuracy:.2f}%')
 
     def _recover_group(self, state: GroupState):
         group_malicious_clients = [
