@@ -13,6 +13,7 @@ wheels/
 # Other files
 /data
 /logs
+/experiment_states/*.pt
 uv.lock
 pyproject.toml
 .python-version

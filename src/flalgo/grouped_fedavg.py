@@ -37,11 +37,20 @@ class GroupState:
 
 
 class GroupedFedAvg(FedAvg):
-    """DIARY with one-round similarity pretraining and isolated group training."""
+    """DIARY with selectable client grouping and isolated group training."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.num_groups = self.config['FL'].get('num_groups', 1)
+        self.grouping_method = self.config['FL'].get('grouping_method', 'spectral')
+        if self.grouping_method not in ('none', 'random', 'spectral', 'noise_aware'):
+            raise ValueError(
+                'FL.grouping_method must be none, random, spectral, or noise_aware'
+            )
+        self.num_groups = (1 if self.grouping_method == 'none'
+                           else self.config['FL'].get('num_groups', 1))
+        self.group_noise_weight = self.config['FL'].get('group_noise_weight', 0.3)
+        if not 0 <= self.group_noise_weight <= 1:
+            raise ValueError('FL.group_noise_weight must be between 0 and 1')
         num_clients = self.config['FL']['num_clients']
 
         if not 1 <= self.num_groups <= num_clients:
@@ -53,6 +62,9 @@ class GroupedFedAvg(FedAvg):
                 "Each group needs at least two clients when defense is enabled. "
                 "Reduce FL.num_groups or increase FL.num_clients."
             )
+        if (self.grouping_method == 'noise_aware' and self.num_groups > 1
+                and self.privacy_engine is None):
+            raise ValueError('noise_aware grouping requires FL.with_DP: true')
 
         self.initial_global_model = copy.deepcopy(self.global_model)
         self.client_groups: List[List[int]] = []
@@ -155,7 +167,18 @@ class GroupedFedAvg(FedAvg):
 
     def _make_groups(self) -> List[List[int]]:
         if self.num_groups == 1:
-            return [list(range(self.config['FL']['num_clients']))]
+            groups = [list(range(self.config['FL']['num_clients']))]
+            logger.info(f'Grouping method: {self.grouping_method}')
+            logger.info(f'Client groups: {groups}')
+            return groups
+
+        if self.grouping_method == 'random':
+            shuffled = np.random.permutation(self.config['FL']['num_clients'])
+            groups = [sorted(group.tolist()) for group in
+                      np.array_split(shuffled, self.num_groups)]
+            logger.info('Grouping method: random')
+            logger.info(f'Client groups: {groups}')
+            return groups
 
         update_vectors = self._pretrain_updates()
         norms = torch.linalg.vector_norm(update_vectors, dim=1, keepdim=True).clamp_min(1e-12)
@@ -164,6 +187,14 @@ class GroupedFedAvg(FedAvg):
 
         # SpectralClustering requires a non-negative affinity matrix.
         affinity = np.clip((cosine_similarity + 1.0) / 2.0, 0.0, 1.0)
+        if self.grouping_method == 'noise_aware':
+            noise = np.asarray(self.initial_noise_multipliers, dtype=float)
+            if not np.all(np.isfinite(noise)) or np.any(noise <= 0):
+                raise ValueError('noise_aware grouping requires positive finite noise multipliers')
+            log_noise = np.log(noise)
+            noise_similarity = np.exp(-np.abs(log_noise[:, None] - log_noise[None, :]))
+            weight = self.group_noise_weight
+            affinity = (1 - weight) * affinity + weight * noise_similarity
         np.fill_diagonal(affinity, 1.0)
 
         labels = SpectralClustering(
@@ -174,6 +205,7 @@ class GroupedFedAvg(FedAvg):
         ).fit_predict(affinity)
 
         groups = self._balance_groups(labels, affinity, self.num_groups)
+        logger.info(f'Grouping method: {self.grouping_method}')
         logger.info(f'Client groups: {groups}')
         return groups
 

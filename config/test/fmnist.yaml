@@ -9,6 +9,10 @@ FL:
   num_clients: 10
   # Number of isolated DIARY groups. Set to 1 to use one group.
   num_groups: 1
+  # none, random, spectral, or noise_aware
+  grouping_method: spectral
+  # Noise similarity weight used only by noise_aware (0 means spectral only).
+  group_noise_weight: 0.3
   client_rate: 1.0
   aggregator: averaged_weights
   dataset: fmnist

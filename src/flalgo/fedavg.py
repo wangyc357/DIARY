@@ -117,6 +117,8 @@ class FedAvg:
             self.clients_pool.append(client)
 
     def generate_budgets(self) -> List[float]:
+        if '_comparison_budgets' in self.config:
+            return list(self.config['_comparison_budgets'])
         BoundedFunc = lambda values: [min(max(x, self.config['Fed_dp']['budgets_setting']['min_epsilon']),
                                           self.config['Fed_dp']['budgets_setting']['max_epsilon'])
                                       for x in values]
