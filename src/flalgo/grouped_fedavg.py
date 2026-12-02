@@ -1,4 +1,5 @@
 import copy
+import random
 from dataclasses import dataclass, field
 from typing import Dict, List
 
@@ -7,7 +8,7 @@ import torch
 from sklearn.cluster import SpectralClustering
 
 import src.client as attacker
-from src import defense, recover
+from src import defense
 from src.aggregator import average_weights
 from src.client import Client
 from src.utils import setup_logger
@@ -34,10 +35,11 @@ class GroupState:
     select_info: List[List[int]] = field(default_factory=list)
     train_losses: List[float] = field(default_factory=list)
     aggr_clients: List[List[int]] = field(default_factory=list)
+    rollback_checkpoint: dict = None
 
 
 class GroupedFedAvg(FedAvg):
-    """DIARY with selectable client grouping and isolated group training."""
+    """Isolated group training with rollback-and-retrain unlearning."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -222,7 +224,36 @@ class GroupedFedAvg(FedAvg):
 
     def _select_group_clients(self, client_ids: List[int]) -> List[int]:
         select_num = int(self.selector.client_rate * len(client_ids))
+        if select_num < 1:
+            raise ValueError('Client selection produced an empty group round')
         return np.random.choice(client_ids, select_num, replace=False).tolist()
+
+    @staticmethod
+    def _snapshot_client(client: Client) -> dict:
+        """Save mutable local training state before replay begins."""
+        return {
+            'model': copy.deepcopy(client.model.state_dict()),
+            'optimizer': copy.deepcopy(client.optimizer.state_dict()),
+            'accountant': copy.deepcopy(client.acct.__dict__) if client.acct is not None else None,
+            'step': client.step,
+            'remaining_budget': client.remaining_budget,
+            'privacy_cost_this_round': client.privacy_cost_this_round,
+            'noise_multiplier': getattr(client.optimizer, 'noise_multiplier', None),
+        }
+
+    @staticmethod
+    def _restore_client(client: Client, snapshot: dict):
+        client.model.load_state_dict(snapshot['model'])
+        client.optimizer.load_state_dict(snapshot['optimizer'])
+        if snapshot['accountant'] is not None:
+            # Keep the accountant object: the DP optimizer's step hook refers to it.
+            client.acct.__dict__.clear()
+            client.acct.__dict__.update(copy.deepcopy(snapshot['accountant']))
+        client.step = snapshot['step']
+        client.remaining_budget = snapshot['remaining_budget']
+        client.privacy_cost_this_round = snapshot['privacy_cost_this_round']
+        if snapshot['noise_multiplier'] is not None:
+            client.optimizer.noise_multiplier = snapshot['noise_multiplier']
 
     def _train_group(self, state: GroupState):
         main_accuracies = []
@@ -237,7 +268,27 @@ class GroupedFedAvg(FedAvg):
             logger.info(
                 "----- Group {:2d} Round {:3d} -----".format(state.group_id, rd)
             )
+            if state.rollback_checkpoint is None:
+                rng_before_selection = {
+                    'python': random.getstate(),
+                    'numpy': np.random.get_state(),
+                    'torch': torch.get_rng_state(),
+                    'cuda': torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+                }
             selected_clients = self._select_group_clients(state.client_ids)
+            if (state.rollback_checkpoint is None
+                    and set(selected_clients).intersection(self.adversary_list)):
+                state.rollback_checkpoint = {
+                    'round': rd,
+                    'model': copy.deepcopy(state.global_model.state_dict()),
+                    'clients': {
+                        client_id: self._snapshot_client(self.clients_pool[client_id])
+                        for client_id in state.client_ids
+                        if client_id not in self.adversary_list
+                    },
+                    'rng': rng_before_selection,
+                }
+                logger.info(f'Group {state.group_id} rollback checkpoint: round {rd}')
             logger.info(f'group {state.group_id} selected clients:{selected_clients}')
             state.select_info.append(selected_clients)
 
@@ -316,12 +367,16 @@ class GroupedFedAvg(FedAvg):
     def _aggregate_group_models(self):
         """One-shot weighted aggregation of the independently trained group models."""
         total_clients = sum(len(state.client_ids) for state in self.group_states)
+        if total_clients == 0:
+            raise ValueError('No clients remain after unlearning')
         result = copy.deepcopy(self.initial_global_model)
         result_params = list(result.parameters())
         for result_param in result_params:
             result_param.zero_()
 
         for state in self.group_states:
+            if not state.client_ids:
+                continue
             weight = len(state.client_ids) / total_clients
             for result_param, group_param in zip(result_params, state.global_model.parameters()):
                 result_param.add_(group_param.detach(), alpha=weight)
@@ -358,33 +413,97 @@ class GroupedFedAvg(FedAvg):
             client_id for client_id in self.malicious_clients
             if client_id in state.client_ids
         ]
-        if not group_malicious_clients:
+        if not group_malicious_clients or state.rollback_checkpoint is None:
             logger.info(
-                f'Group {state.group_id} has no malicious client; recovery is skipped.'
+                f'Group {state.group_id} has no selected malicious client; recovery is skipped.'
             )
             return
 
-        logger.info(f'________Begin Recover Group {state.group_id}________')
-        recover_server = getattr(recover, self.config['Recover']['name'])(
-            test_dataset=self.test_dataset,
-            global_model=state.global_model,
-            clients_pool=self.clients_pool,
-            old_global_models=state.old_global_models,
-            old_client_models=state.old_client_models,
-            old_rounds=self.config['FL']['rounds'],
-            select_info=state.select_info,
-            malicious_clients=group_malicious_clients,
-            recover_config=self.config['Recover']['args'],
-            loss_function=self.config['Trainer']['loss_function'],
-            train_losses=state.train_losses,
-            privacy_costs=state.privacy_costs,
-            remaining_budgets=state.remaining_budgets,
-            remaining_budgets_per_client=state.remaining_budgets_per_client,
-            aggr_clients=state.aggr_clients,
-            dp_config=self.config['Fed_dp'],
-            attack_config=self.config['Attack'],
-        )
-        state.global_model = recover_server.recover()
+        checkpoint = state.rollback_checkpoint
+        retained_clients = [cid for cid in state.client_ids
+                            if cid not in group_malicious_clients]
+        logger.info(f'________Begin Exact Retrain Group {state.group_id} '
+                    f'from Round {checkpoint["round"]}________')
+        state.global_model.load_state_dict(checkpoint['model'])
+        for client_id in retained_clients:
+            self._restore_client(self.clients_pool[client_id], checkpoint['clients'][client_id])
+
+        # Replay the affected suffix; no saved local updates or DIARY calibration are used.
+        rng = checkpoint['rng']
+        random.setstate(rng['python'])
+        np.random.set_state(rng['numpy'])
+        torch.set_rng_state(rng['torch'])
+        if rng['cuda'] is not None:
+            torch.cuda.set_rng_state_all(rng['cuda'])
+
+        state.client_ids = retained_clients
+        if not retained_clients:
+            logger.info(f'Group {state.group_id} is empty after removal; omit it from aggregation.')
+            return
+        if self.config['FL']['with_defense'] and len(retained_clients) < 2:
+            logger.info(f'Group {state.group_id} has one retained client; '
+                        'FIND clustering is skipped during retraining.')
+
+        rollback_round = checkpoint['round']
+        state.old_global_models = state.old_global_models[:rollback_round]
+        state.old_client_models = state.old_client_models[:rollback_round]
+        state.privacy_costs = state.privacy_costs[:rollback_round]
+        state.remaining_budgets = state.remaining_budgets[:rollback_round + 1]
+        state.remaining_budgets_per_client = state.remaining_budgets_per_client[:rollback_round]
+        state.select_info = state.select_info[:rollback_round]
+        state.train_losses = state.train_losses[:rollback_round]
+        state.aggr_clients = state.aggr_clients[:rollback_round]
+        if self.privacy_engine is not None:
+            removed_budget = sum(
+                self.clients_pool[cid].acct.budget for cid in group_malicious_clients
+            )
+            state.remaining_budgets = [
+                budget - removed_budget for budget in state.remaining_budgets
+            ]
+
+        for rd in range(checkpoint['round'], self.config['FL']['rounds']):
+            state.old_global_models.append(copy.deepcopy(state.global_model.state_dict()))
+            selected_clients = self._select_group_clients(retained_clients)
+            logger.info(f'----- Exact Retrain Group {state.group_id} Round {rd} -----')
+            logger.info(f'Group {state.group_id} retained clients: {selected_clients}')
+            state.select_info.append(selected_clients)
+            local_models = []
+            local_losses = []
+            old_client_models = []
+            privacy_cost = 0
+            for client_id in selected_clients:
+                client = self.clients_pool[client_id]
+                client.receive_global_model(state.global_model)
+                local_model, local_loss = client.local_train()
+                local_models.append(local_model)
+                local_losses.append(local_loss)
+                old_client_models.append(copy.deepcopy(local_model.state_dict()))
+                privacy_cost += client.privacy_cost_this_round
+
+            state.old_client_models.append(old_client_models)
+            state.train_losses.append(sum(local_losses) / len(local_losses))
+            state.privacy_costs.append(privacy_cost)
+            state.remaining_budgets_per_client.append(
+                [self.clients_pool[cid].remaining_budget for cid in selected_clients]
+            )
+            state.remaining_budgets.append(
+                sum(self.clients_pool[cid].remaining_budget for cid in retained_clients)
+            )
+
+            if self.config['FL']['with_defense'] and len(selected_clients) >= 2:
+                defender = getattr(defense, self.config['Defense']['name'])(
+                    **self.config['Defense']['args'], adversary_list=[]
+                )
+                state.global_model = defender.exec(
+                    state.global_model, local_models, selected_clients
+                )
+                state.aggr_clients.append(defender.benign_clients)
+            else:
+                state.global_model = average_weights(state.global_model, local_models)
+                state.aggr_clients.append(selected_clients)
+
+        state.old_global_models.append(copy.deepcopy(state.global_model.state_dict()))
+        logger.info(f'----- Exact retrain group {state.group_id} end -----')
 
     def fl_recover(self):
         if not self.config['FL']['with_recover']:
