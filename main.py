@@ -1,6 +1,7 @@
 import os
 import argparse
 import warnings
+from datetime import datetime
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 from src import model, baseloader, sampler, selector, flalgo
@@ -16,7 +17,16 @@ config = parse_yaml(args.config)
 log_file_path = os.path.join('./logs', config['Dataset']['name'])
 if not os.path.exists(log_file_path):
     os.makedirs(log_file_path)
-logger = setup_logger(log_file_path + f'/{config["Recover"]["name"]}.log')
+recover_name = config['Recover']['name'] if config['FL']['with_recover'] else 'NoRecovery'
+if config['FL']['with_DP']:
+    noise_name = config['Fed_dp']['noise_config']['type']
+    if config['FL']['with_recover'] and config['Recover']['args'].get('recalculate_noise', False):
+        new_noise_name = config['Fed_dp']['new_noise_config']['type']
+        noise_name = 'DIPLN' if noise_name == new_noise_name == 'IPLN' else f'{noise_name}_{new_noise_name}'
+else:
+    noise_name = 'NoDP'
+timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+logger = setup_logger(os.path.join(log_file_path, f'{recover_name}_{noise_name}_{timestamp}.log'))
 
 # get the dataset
 train_dataset, test_dataset = getattr(baseloader, config['Dataset']['name'])(**config['Dataset']['args'])
