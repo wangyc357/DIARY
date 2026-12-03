@@ -1,5 +1,4 @@
 import logging
-import logging.config
 
 
 def setup_logger(log_file=None, name='main_logger'):
@@ -8,6 +7,7 @@ def setup_logger(log_file=None, name='main_logger'):
 
     # set the minimum recording level
     logger.setLevel(logging.DEBUG)
+    logger.propagate = False
 
     # make sure that main_fed can set the saving path of log
     if log_file is None:
@@ -36,19 +36,5 @@ def setup_logger(log_file=None, name='main_logger'):
     # add handler
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)
-
-    # 禁用 root logger
-    log_config = {
-        'version': 1,
-        'disable_existing_loggers': False,
-        'root': {
-            'handlers': [],  # 不设置任何handlers
-            'level': 'CRITICAL',  # 设置日志级别为CRITICAL，也可以设置为'NOTSET'来完全禁用
-            'propagate': False  # 防止日志消息传递到上级logger
-        }
-    }
-
-    # 应用日志配置
-    logging.config.dictConfig(log_config)
 
     return logger
