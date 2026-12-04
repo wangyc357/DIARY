@@ -6,15 +6,15 @@ Fed_dp:
   noise_config:
 #      type: CN
 
-#      type: SN
-#      decay_rate: 0.8
-#      rounds: 60
+#     type: SN
+#     decay_rate: 0.8
+#     rounds: 30
 
      type: IPLN
      decay_rate: 0.5
   new_noise_config:
       type: IPLN
-      decay_rate: 0.1
+      decay_rate: 0.05
   max_grad_norm: 5.0
   max_physical_batch_size: 64
   budgets_setting:

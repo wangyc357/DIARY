@@ -25,7 +25,7 @@ if config['FL']['with_DP']:
         noise_name = 'DIPLN' if noise_name == new_noise_name == 'IPLN' else f'{noise_name}_{new_noise_name}'
 else:
     noise_name = 'NoDP'
-timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
 logger = setup_logger(os.path.join(log_file_path, f'{recover_name}_{noise_name}_{timestamp}.log'))
 
 # get the dataset
