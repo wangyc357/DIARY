@@ -113,7 +113,7 @@ def main() -> int:
                         help="Override recovery noise recalculation for one method; repeat as needed")
     parser.add_argument("--sn-decay-rate", type=float, default=0.8)
     parser.add_argument("--sn-rounds", type=int,
-                        help="SN step interval; default is FL.rounds * Trainer.local_epochs")
+                        help="SN step interval; default is FL.rounds + FL.recover_rounds")
     parser.add_argument("--ipln-decay-rate", type=float,
                         help="Training IPLN rate; default comes from Fed_dp.yaml")
     parser.add_argument("--recovery-decay-rate", type=float,
