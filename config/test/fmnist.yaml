@@ -4,8 +4,8 @@ seed: 41
 FL:
   name: FedAvg
   rounds: 40
-  recover_rounds: 30
-  recover_steps: 2
+  recover_rounds: 20
+  recover_steps: 1
   num_clients: 10
   client_rate: 1.0
   aggregator: averaged_weights
