@@ -7,8 +7,10 @@ import numpy as np
 import torch
 from sklearn.cluster import SpectralClustering
 
+import src.client as attacker
 from src import defense, recover
 from src.aggregator import average_weights
+from src.client import Client
 from src.utils import setup_logger
 from src.utils.helper import evaluate_model
 
@@ -77,8 +79,8 @@ class GroupedFedAvg(FedAvg):
             raise ValueError('FL.group_noise_weight must be between 0 and 1')
         num_clients = self.config['FL']['num_clients']
 
-        if self.pretrain_rounds < 1:
-            raise ValueError('FL.grouping_pretrain_rounds must be at least 1')
+        if self.num_groups > 1 and self.pretrain_rounds < 1:
+            raise ValueError('FL.grouping_pretrain_rounds must be at least 1 for multiple groups')
         if not 1 <= self.num_groups <= num_clients:
             raise ValueError(
                 f"FL.num_groups must be between 1 and {num_clients}, got {self.num_groups}"
@@ -110,15 +112,33 @@ class GroupedFedAvg(FedAvg):
         return torch.cat(updates)
 
     def _pretrain_updates(self) -> torch.Tensor:
-        """Collect DP-accounted update features; reset model weights for formal training."""
+        """Collect unnoised pilot features without touching formal clients or budgets."""
         pilot_model = copy.deepcopy(self.initial_global_model)
-        vectors = [[] for _ in self.clients_pool]
+        pilot_clients = []
+        for client_id in range(self.config['FL']['num_clients']):
+            list_dps, num_dps = self.client_data_dict[client_id]
+            local_model = copy.deepcopy(self.initial_global_model)
+            if client_id in self.adversary_list:
+                attack_args = copy.deepcopy(self.config['Attack']['args'])
+                attack_args['with_dp'] = False
+                pilot_client = getattr(attacker, self.config['Attack']['name'])(
+                    client_id, local_model, self.train_dataset, list_dps, num_dps,
+                    adversary_list=self.adversary_list, **attack_args,
+                )
+            else:
+                pilot_client = Client(
+                    client_id, local_model, self.train_dataset, list_dps, num_dps,
+                    **self.config['Trainer'],
+                )
+            pilot_clients.append(pilot_client)
+
+        vectors = [[] for _ in pilot_clients]
         last_models = []
-        before = [client.remaining_budget for client in self.clients_pool]
         for rd in range(self.pretrain_rounds):
-            logger.info(f'_____ Grouping pretraining round {rd + 1}/{self.pretrain_rounds} _____')
+            logger.info('_____ Unnoised grouping pretraining round %d/%d _____',
+                        rd + 1, self.pretrain_rounds)
             local_models = []
-            for client_id, client in enumerate(self.clients_pool):
+            for client_id, client in enumerate(pilot_clients):
                 client.receive_global_model(pilot_model)
                 local_model, _ = client.local_train()
                 vectors[client_id].append(self._model_update_vector(local_model, pilot_model))
@@ -128,19 +148,12 @@ class GroupedFedAvg(FedAvg):
 
         if self.prefilter_find and self.num_groups > 1:
             finder = defense.FIND(adversary_list=self.adversary_list)
-            all_ids = list(range(len(self.clients_pool)))
+            all_ids = list(range(len(pilot_clients)))
             finder.exec(copy.deepcopy(pilot_model), last_models, all_ids)
             self.provisional_suspects = sorted(set(all_ids) - set(finder.benign_clients))
         logger.info(f'FIND provisional suspects: {self.provisional_suspects}')
-        logger.info('Grouping pretraining privacy cost per client: %s',
-                    [round(old - client.remaining_budget, 6)
-                     for old, client in zip(before, self.clients_pool)])
-        # The pilot model weights are discarded. Clear SGD momentum as well;
-        # retain the DP accountant and noise step because the pilot did spend budget.
-        for client in self.clients_pool:
-            client.optimizer.state.clear()
-            if hasattr(client.optimizer, 'original_optimizer'):
-                client.optimizer.original_optimizer.state.clear()
+        logger.info('Grouping pretraining used isolated non-DP clients; '
+                    'formal privacy accountants and noise steps are unchanged.')
         return torch.stack([torch.stack(items).mean(dim=0) for items in vectors])
 
     @staticmethod
@@ -188,10 +201,10 @@ class GroupedFedAvg(FedAvg):
         return [sorted(group) for group in groups]
 
     def _make_groups(self) -> List[List[int]]:
-        update_vectors = self._pretrain_updates()
         all_ids = list(range(len(self.clients_pool)))
         if self.num_groups == 1:
             return [all_ids]
+        update_vectors = self._pretrain_updates()
 
         # FIND is only a preliminary screen. Do not use the known attack IDs to
         # construct groups; they become available to the recovery decision later.
@@ -377,6 +390,9 @@ class GroupedFedAvg(FedAvg):
         self.global_model = result
 
     def fl_train(self):
+        if self.num_groups == 1:
+            logger.info('One group: using original FedAvg training without grouping pretraining.')
+            return super().fl_train()
         started = time.perf_counter()
         self.client_groups = self._make_groups()
         self.pilot_seconds = time.perf_counter() - started
@@ -447,6 +463,9 @@ class GroupedFedAvg(FedAvg):
         state.global_model = recover_server.recover()
 
     def fl_recover(self):
+        if self.num_groups == 1:
+            logger.info('One group: using original DIARY recovery.')
+            return super().fl_recover()
         if not self.config['FL']['with_recover']:
             return
 

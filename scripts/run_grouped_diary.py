@@ -6,7 +6,8 @@ Examples:
     python scripts/run_grouped_diary.py --datasets fmnist --methods noise_aware --dry-run
 
 All methods use the same seed and source configuration for a given trial.
-The DP-accounted pilot stage and preliminary FIND screen are enabled by default.
+For multiple groups, an unnoised pilot stage and preliminary FIND screen are enabled.
+With one group, the original FedAvg/DIARY path runs without pilot training.
 """
 from __future__ import annotations
 
@@ -62,10 +63,13 @@ def case_config(source: dict, method: str, groups: int, pilot_rounds: int,
     config = copy.deepcopy(source)
     fl = config["FL"]
     fl.update(name="GroupedFedAvg", grouping_method=method, num_groups=groups,
-              grouping_pretrain_rounds=pilot_rounds,
-              grouping_prefilter_find=prefilter_find,
+              grouping_pretrain_rounds=pilot_rounds if groups > 1 else 0,
+              grouping_prefilter_find=prefilter_find if groups > 1 else False,
               group_noise_weight=noise_weight)
     config["seed"] = seed
+    # The group count comes from FL.num_clients; align the selector for K=1,
+    # where training delegates to the original FedAvg implementation.
+    config["Selector"]["args"]["num_clients"] = fl["num_clients"]
     dp = config["Fed_dp"]
     train_decay = dp["noise_config"].get("decay_rate", 0.5)
     recover_decay = dp["new_noise_config"].get("decay_rate", 0.05)
@@ -89,7 +93,7 @@ def main() -> int:
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
     parser.add_argument("--num-groups", type=int, default=3)
     parser.add_argument("--pilot-rounds", type=int, default=3,
-                        help="DP-accounted pretraining rounds before grouping")
+                        help="Unnoised pilot rounds before grouping (skipped for one group)")
     parser.add_argument("--noise-weight", type=float, default=0.3,
                         help="Noise similarity weight for noise_aware grouping")
     parser.add_argument("--no-prefilter-find", dest="prefilter_find",
@@ -117,7 +121,8 @@ def main() -> int:
             case = case_config(source, method, args.num_groups, args.pilot_rounds,
                                args.noise_weight, args.prefilter_find, source["seed"])
             print(f"{dataset} {method}: groups={args.num_groups}, "
-                  f"pilot_rounds={args.pilot_rounds}, FIND={args.prefilter_find}, "
+                  f"pilot_rounds={case['FL']['grouping_pretrain_rounds']}, "
+                  f"FIND={case['FL']['grouping_prefilter_find']}, "
                   f"training={case['Fed_dp']['noise_config']}, "
                   f"recovery={case['Fed_dp']['new_noise_config']}, "
                   f"budget={case['Fed_dp']['budgets_setting']['name']}, "
