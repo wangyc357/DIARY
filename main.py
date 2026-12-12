@@ -2,6 +2,9 @@ import os
 import argparse
 import re
 import warnings
+import random
+import numpy as np
+import torch
 from datetime import datetime
 warnings.filterwarnings("ignore", category=FutureWarning)
 
@@ -15,6 +18,12 @@ args = parser.parse_args()
 
 # load the config file
 config = parse_yaml(args.config)
+if config['FL']['name'] == 'GroupedFedAvg' and config.get('seed') is not None:
+    random.seed(config['seed'])
+    np.random.seed(config['seed'])
+    torch.manual_seed(config['seed'])
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(config['seed'])
 log_file_path = os.path.join('./logs', config['Dataset']['name'])
 if not os.path.exists(log_file_path):
     os.makedirs(log_file_path)
@@ -32,6 +41,9 @@ else:
     budget_name = 'NoBudget'
 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
 safe_budget_name = re.sub(r'[^A-Za-z0-9_-]+', '_', str(budget_name)).strip('_') or 'UnknownBudget'
+if config['FL']['name'] == 'GroupedFedAvg':
+    noise_name += (f"_{config['FL']['grouping_method']}"
+                   f"_K{config['FL']['num_groups']}")
 logger = setup_logger(os.path.join(
     log_file_path, f'{recover_name}_{noise_name}_{safe_budget_name}_{timestamp}.log'
 ))
