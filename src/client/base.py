@@ -130,8 +130,8 @@ class Client:
             self.remaining_budget = self.acct.budget - privacy_cost
             self.privacy_cost_this_round = max(tempt - self.remaining_budget, 0)
 
-            # return the updated model state dict and the average training loss
-            return self.model, sum(epoch_loss) / len(epoch_loss)
+        # Return the trained model for both private and non-private clients.
+        return self.model, sum(epoch_loss) / len(epoch_loss)
 
     def get_loss(self):
         """
