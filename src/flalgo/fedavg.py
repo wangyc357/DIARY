@@ -72,10 +72,14 @@ class FedAvg:
             self.remaining_budgets.append(sum(budgets_per_client))
 
             # get the initial_noise_multiplier
+            # Grouping pretraining uses private client updates before the formal
+            # training starts, so its local steps must be covered by PCE too.
+            pilot_rounds = (self.config['FL'].get('grouping_pretrain_rounds', 0)
+                            if self.config['FL']['name'] == 'GroupedFedAvg' else 0)
             for target_epsilon in budgets_per_client:
                 noise = get_noise_multiplier_with_fed_dp(
                     target_epsilon=target_epsilon,
-                    rounds=self.config['FL']['rounds'],
+                    rounds=self.config['FL']['rounds'] + pilot_rounds,
                     steps=self.config['Trainer']['local_epochs'],
                     recover_rounds=self.config['FL']['recover_rounds'],
                     recover_steps=self.config['FL']['recover_steps'],

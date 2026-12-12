@@ -1,0 +1,177 @@
+"""Run isolated-group DIARY with random, FedCIO, or noise-aware grouping.
+
+Examples:
+    python scripts/run_grouped_diary.py --datasets mnist --num-groups 3
+    python scripts/run_grouped_diary.py --datasets mnist fmnist --runs 3
+    python scripts/run_grouped_diary.py --datasets fmnist --methods noise_aware --dry-run
+
+All methods use the same seed and source configuration for a given trial.
+The DP-accounted pilot stage and preliminary FIND screen are enabled by default.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import shutil
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+METHODS = ("random", "fedcio", "noise_aware")
+THREE_LEVELS = [[0.3, 0.4, 0.3], [5.0, 8.0, 10.0]]
+
+
+def read_yaml(path: Path) -> dict:
+    with path.open(encoding="utf-8") as stream:
+        result = yaml.safe_load(stream)
+    if not isinstance(result, dict):
+        raise ValueError(f"Expected a YAML mapping in {path}")
+    return result
+
+
+def source_config(dataset: str) -> dict:
+    test = read_yaml(ROOT / "config" / "test" / f"{dataset}.yaml")
+    fl = test["FL"]
+    if not (fl.get("with_DP") and fl.get("with_attack") and
+            fl.get("with_defense") and fl.get("with_recover")):
+        raise ValueError("The dataset config must enable DP, attack, FIND, and recovery")
+    if fl["defense"] != "FIND" or fl["recover"] != "DIARY":
+        raise ValueError("The dataset config must use FIND and DIARY")
+
+    paths = [ROOT / "config" / "_base_" / f"{dataset}.yaml",
+             ROOT / "config" / "sampler" / f"{fl['sampler']}.yaml",
+             ROOT / "config" / "dp" / f"{fl['dp']}.yaml",
+             ROOT / "config" / "attack" / f"{fl['attack']}.yaml",
+             ROOT / "config" / "defense" / f"{fl['defense']}.yaml",
+             ROOT / "config" / "recover" / f"{fl['recover']}.yaml"]
+    merged = {}
+    for path in paths:
+        merged.update(read_yaml(path))
+    merged.update(test)
+    return merged
+
+
+def case_config(source: dict, method: str, groups: int, pilot_rounds: int,
+                noise_weight: float, prefilter_find: bool, seed: int) -> dict:
+    config = copy.deepcopy(source)
+    fl = config["FL"]
+    fl.update(name="GroupedFedAvg", grouping_method=method, num_groups=groups,
+              grouping_pretrain_rounds=pilot_rounds,
+              grouping_prefilter_find=prefilter_find,
+              group_noise_weight=noise_weight)
+    config["seed"] = seed
+    dp = config["Fed_dp"]
+    train_decay = dp["noise_config"].get("decay_rate", 0.5)
+    recover_decay = dp["new_noise_config"].get("decay_rate", 0.05)
+    dp["noise_config"] = {"type": "IPLN", "decay_rate": train_decay}
+    dp["new_noise_config"] = {"type": "IPLN", "decay_rate": recover_decay}
+    dp["budgets_setting"].update(name="ThreeLevels", args=copy.deepcopy(THREE_LEVELS),
+                                  min_epsilon=1.0, max_epsilon=10.0)
+    config["Recover"]["args"]["recalculate_noise"] = True
+    return config
+
+
+def write_yaml(path: Path, value: dict) -> None:
+    with path.open("w", encoding="utf-8") as stream:
+        yaml.safe_dump(value, stream, sort_keys=False)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--datasets", nargs="+", choices=("mnist", "fmnist"),
+                        default=("mnist", "fmnist"))
+    parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    parser.add_argument("--num-groups", type=int, default=3)
+    parser.add_argument("--pilot-rounds", type=int, default=3,
+                        help="DP-accounted pretraining rounds before grouping")
+    parser.add_argument("--noise-weight", type=float, default=0.3,
+                        help="Noise similarity weight for noise_aware grouping")
+    parser.add_argument("--no-prefilter-find", dest="prefilter_find",
+                        action="store_false", help="Disable the pilot FIND screen")
+    parser.add_argument("--runs", type=int, default=1)
+    parser.add_argument("--output-dir", type=Path,
+                        default=ROOT / "results" / "grouped_diary")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+
+    if len(set(args.datasets)) != len(args.datasets) or len(set(args.methods)) != len(args.methods):
+        parser.error("datasets and methods cannot contain duplicates")
+    if args.runs < 1 or args.pilot_rounds < 1 or not 0 <= args.noise_weight <= 1:
+        parser.error("runs and pilot-rounds must be positive; noise-weight must be in [0, 1]")
+
+    sources = {}
+    for dataset in args.datasets:
+        source = source_config(dataset)
+        num_clients = source["FL"]["num_clients"]
+        if not 1 <= args.num_groups <= num_clients // 3:
+            parser.error(f"{dataset}: --num-groups must be 1..{num_clients // 3} "
+                         "so every group has at least three clients")
+        sources[dataset] = source
+        for method in args.methods:
+            case = case_config(source, method, args.num_groups, args.pilot_rounds,
+                               args.noise_weight, args.prefilter_find, source["seed"])
+            print(f"{dataset} {method}: groups={args.num_groups}, "
+                  f"pilot_rounds={args.pilot_rounds}, FIND={args.prefilter_find}, "
+                  f"training={case['Fed_dp']['noise_config']}, "
+                  f"recovery={case['Fed_dp']['new_noise_config']}, "
+                  f"budget={case['Fed_dp']['budgets_setting']['name']}, "
+                  f"recovery_args={case['Recover']['args']}", flush=True)
+    if args.dry_run:
+        return 0
+
+    batch = args.output_dir.resolve() / ("batch_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+    batch.mkdir(parents=True, exist_ok=False)
+    summary = batch / "summary.jsonl"
+    for dataset, source in sources.items():
+        dataset_dir = batch / dataset
+        dataset_dir.mkdir()
+        snapshot = dataset_dir / "source_config.yaml"
+        write_yaml(snapshot, source)
+        log_dir = ROOT / "logs" / dataset
+        for run in range(1, args.runs + 1):
+            for method in args.methods:
+                # Reload the snapshot so settings cannot leak between cases.
+                original = read_yaml(snapshot)
+                case = case_config(original, method, args.num_groups, args.pilot_rounds,
+                                   args.noise_weight, args.prefilter_find,
+                                   original["seed"] + run - 1)
+                case_dir = dataset_dir / f"run_{run}" / method
+                case_dir.mkdir(parents=True)
+                config_path = case_dir / "config.yaml"
+                console_path = case_dir / "console.log"
+                write_yaml(config_path, case)
+                log_prefix = f"DIARY_DIPLN_{method}_K{args.num_groups}_ThreeLevels_"
+                before = set(log_dir.glob(f"{log_prefix}*.log"))
+                print(f"[{dataset} {run}/{args.runs} {method}] running", flush=True)
+                with console_path.open("w", encoding="utf-8") as console:
+                    result = subprocess.run(
+                        [sys.executable, "main.py", "--config", str(config_path)],
+                        cwd=ROOT, stdout=console, stderr=subprocess.STDOUT, check=False,
+                    )
+                created = sorted(set(log_dir.glob(f"{log_prefix}*.log")) - before)
+                saved = []
+                for path in created:
+                    destination = case_dir / path.name
+                    shutil.copy2(path, destination)
+                    saved.append(str(destination))
+                with summary.open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps({"dataset": dataset, "run": run,
+                                             "method": method, "num_groups": args.num_groups,
+                                             "config": str(config_path), "logs": saved,
+                                             "exit_code": result.returncode}) + "\n")
+                if result.returncode or not saved:
+                    print(f"Case failed; see {console_path}", file=sys.stderr)
+                    return result.returncode or 1
+                print(f"[{dataset} {run}/{args.runs} {method}] saved {saved}", flush=True)
+    print(f"Finished. Summary: {summary}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

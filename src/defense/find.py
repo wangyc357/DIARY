@@ -64,6 +64,7 @@ class FIND:
         # all clients are benign
         if cluster_labels.max() < 0:
             for i in range(num_clients):
+                bgn_idx.append(i)
                 benign_clients.append(client_idxes[i])
         else:
             # find clients in the largest cluster and regard them as benign_clients
