@@ -6,9 +6,9 @@ Fed_dp:
   noise_config:
 #      type: CN
 
-#     type: SN
-#     decay_rate: 0.8
-#     rounds: 60
+#      type: SN
+#      decay_rate: 0.8
+#      rounds: 60
 
      type: IPLN
      decay_rate: 0.5
@@ -24,7 +24,7 @@ Fed_dp:
     args: [[0.3,0.4,0.3], [5.0, 8.0, 10.0]]
 
 #    name: BoundedPareto
-#    args: [2, 12]
+#    args: [1, 1]
 
 #    name: BoundedMixGauss
-#    args: [[0.2, 0.3, 0.5], [[8.0, 0.5], [12.0, 0.5], [16.0, 0.5]]]
+#    args: [[0.3, 0.4, 0.3], [[2.0, 1.0], [3.0, 1.0], [4.0, 1.0]]]

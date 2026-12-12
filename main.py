@@ -28,13 +28,9 @@ if config['FL']['with_DP']:
         noise_name = 'DIPLN' if noise_name == new_noise_name == 'IPLN' else f'{noise_name}_{new_noise_name}'
 else:
     noise_name = 'NoDP'
-<<<<<<< HEAD
-timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-logger = setup_logger(os.path.join(log_file_path, f'{recover_name}_{noise_name}_{timestamp}.log'))
-=======
     budget_setting = None
     budget_name = 'NoBudget'
-timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
 safe_budget_name = re.sub(r'[^A-Za-z0-9_-]+', '_', str(budget_name)).strip('_') or 'UnknownBudget'
 logger = setup_logger(os.path.join(
     log_file_path, f'{recover_name}_{noise_name}_{safe_budget_name}_{timestamp}.log'
@@ -43,7 +39,6 @@ if budget_setting is not None:
     logger.info('Privacy budget distribution: %s; args: %s; min_epsilon: %s; max_epsilon: %s',
                 budget_name, budget_setting['args'], budget_setting['min_epsilon'],
                 budget_setting['max_epsilon'])
->>>>>>> origin/original-diary
 
 # get the dataset
 train_dataset, test_dataset = getattr(baseloader, config['Dataset']['name'])(**config['Dataset']['args'])

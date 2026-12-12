@@ -26,9 +26,9 @@ BUDGET_DISTRIBUTIONS = ("ThreeLevels", "BoundedPareto", "BoundedMixGauss")
 # Pareto and mixture parameters follow the examples in config/dp/Fed_dp.yaml.
 BUDGET_ARGS = {
     "ThreeLevels": [[0.3, 0.4, 0.3], [5.0, 8.0, 10.0]],
-    "BoundedPareto": [2, 12],
-    "BoundedMixGauss": [[0.2, 0.3, 0.5],
-                        [[8.0, 0.5], [12.0, 0.5], [16.0, 0.5]]],
+    "BoundedPareto": [1, 1],
+    "BoundedMixGauss": [[0.3, 0.4, 0.3],
+                        [[2.0, 1.0], [3.0, 1.0], [4.0, 1.0]]],
 }
 
 
@@ -70,13 +70,9 @@ def apply_budget_distribution(dp: dict, distribution: str | None,
     result = copy.deepcopy(dp)
     setting = result["budgets_setting"]
     if distribution is not None:
-        if setting.get("name") != distribution:
-            setting["args"] = copy.deepcopy(BUDGET_ARGS[distribution])
         setting["name"] = distribution
-        # The example Pareto lower bound is 12 and mixture means reach 16;
-        # max_epsilon=10 would collapse Pareto budgets to 10.
-        if max_epsilon is None and distribution != "ThreeLevels":
-            setting["max_epsilon"] = max(float(setting["max_epsilon"]), 20.0)
+        setting["args"] = copy.deepcopy(BUDGET_ARGS[distribution])
+
     if max_epsilon is not None:
         setting["max_epsilon"] = max_epsilon
     return result
