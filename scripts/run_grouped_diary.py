@@ -6,7 +6,8 @@ Examples:
     python scripts/run_grouped_diary.py --datasets fmnist --methods noise_aware --dry-run
 
 All methods use the same seed and source configuration for a given trial.
-For multiple groups, an unnoised pilot stage and preliminary FIND screen are enabled.
+Random grouping skips pretraining. Both spectral methods use unnoised pilot updates.
+Only noise_aware uses the optional FIND screen before grouping.
 With one group, the original FedAvg/DIARY path runs without pilot training.
 """
 from __future__ import annotations
@@ -63,8 +64,8 @@ def case_config(source: dict, method: str, groups: int, pilot_rounds: int,
     config = copy.deepcopy(source)
     fl = config["FL"]
     fl.update(name="GroupedFedAvg", grouping_method=method, num_groups=groups,
-              grouping_pretrain_rounds=pilot_rounds if groups > 1 else 0,
-              grouping_prefilter_find=prefilter_find if groups > 1 else False,
+              grouping_pretrain_rounds=pilot_rounds if groups > 1 and method != "random" else 0,
+              grouping_prefilter_find=groups > 1 and method == "noise_aware" and prefilter_find,
               group_noise_weight=noise_weight)
     config["seed"] = seed
     # The group count comes from FL.num_clients; align the selector for K=1,
@@ -93,11 +94,11 @@ def main() -> int:
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
     parser.add_argument("--num-groups", type=int, default=3)
     parser.add_argument("--pilot-rounds", type=int, default=3,
-                        help="Unnoised pilot rounds before grouping (skipped for one group)")
+                        help="Unnoised pilot rounds for spectral methods with multiple groups")
     parser.add_argument("--noise-weight", type=float, default=0.3,
                         help="Noise similarity weight for noise_aware grouping")
     parser.add_argument("--no-prefilter-find", dest="prefilter_find",
-                        action="store_false", help="Disable the pilot FIND screen")
+                        action="store_false", help="Disable FIND before noise_aware grouping")
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--output-dir", type=Path,
                         default=ROOT / "results" / "grouped_diary")
@@ -106,8 +107,10 @@ def main() -> int:
 
     if len(set(args.datasets)) != len(args.datasets) or len(set(args.methods)) != len(args.methods):
         parser.error("datasets and methods cannot contain duplicates")
-    if args.runs < 1 or args.pilot_rounds < 1 or not 0 <= args.noise_weight <= 1:
-        parser.error("runs and pilot-rounds must be positive; noise-weight must be in [0, 1]")
+    if args.runs < 1 or args.pilot_rounds < 0 or not 0 <= args.noise_weight <= 1:
+        parser.error("runs must be positive; pilot-rounds >= 0; noise-weight must be in [0, 1]")
+    if args.num_groups > 1 and args.pilot_rounds == 0 and any(m != "random" for m in args.methods):
+        parser.error("Spectral grouping requires at least one pilot round")
 
     sources = {}
     for dataset in args.datasets:
@@ -122,7 +125,7 @@ def main() -> int:
                                args.noise_weight, args.prefilter_find, source["seed"])
             print(f"{dataset} {method}: groups={args.num_groups}, "
                   f"pilot_rounds={case['FL']['grouping_pretrain_rounds']}, "
-                  f"FIND={case['FL']['grouping_prefilter_find']}, "
+                  f"prefilter_FIND={case['FL']['grouping_prefilter_find']}, "
                   f"training={case['Fed_dp']['noise_config']}, "
                   f"recovery={case['Fed_dp']['new_noise_config']}, "
                   f"budget={case['Fed_dp']['budgets_setting']['name']}, "
