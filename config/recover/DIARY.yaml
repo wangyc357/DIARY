@@ -1,7 +1,7 @@
 Recover:
   name: DIARY
   args:
-    local_epochs: 1
+    local_epochs: 2
     select_round_ratio: 0.5
     select_client_ratio: 0.9
     alpha: 0.2

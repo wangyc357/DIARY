@@ -72,15 +72,17 @@ class GroupedFedAvg(FedAvg):
         if self.grouping_method not in ('random', 'fedcio', 'noise_aware'):
             raise ValueError('FL.grouping_method must be random, fedcio, or noise_aware')
         self.num_groups = self.config['FL'].get('num_groups', 2)
-        self.pretrain_rounds = self.config['FL'].get('grouping_pretrain_rounds', 1)
-        self.prefilter_find = self.config['FL'].get('grouping_prefilter_find', True)
+        use_pilot = self.num_groups > 1 and self.grouping_method != 'random'
+        self.pretrain_rounds = self.config['FL'].get('grouping_pretrain_rounds', 1) if use_pilot else 0
+        self.prefilter_find = (self.num_groups > 1 and self.grouping_method == 'noise_aware'
+                               and self.config['FL'].get('grouping_prefilter_find', True))
         self.group_noise_weight = self.config['FL'].get('group_noise_weight', 0.3)
         if not 0 <= self.group_noise_weight <= 1:
             raise ValueError('FL.group_noise_weight must be between 0 and 1')
         num_clients = self.config['FL']['num_clients']
 
-        if self.num_groups > 1 and self.pretrain_rounds < 1:
-            raise ValueError('FL.grouping_pretrain_rounds must be at least 1 for multiple groups')
+        if use_pilot and self.pretrain_rounds < 1:
+            raise ValueError('Spectral grouping requires at least one pilot round')
         if not 1 <= self.num_groups <= num_clients:
             raise ValueError(
                 f"FL.num_groups must be between 1 and {num_clients}, got {self.num_groups}"
@@ -146,12 +148,12 @@ class GroupedFedAvg(FedAvg):
             last_models = local_models
             pilot_model = average_weights(copy.deepcopy(pilot_model), local_models)
 
-        if self.prefilter_find and self.num_groups > 1:
+        if self.prefilter_find:
             finder = defense.FIND(adversary_list=self.adversary_list)
             all_ids = list(range(len(pilot_clients)))
             finder.exec(copy.deepcopy(pilot_model), last_models, all_ids)
             self.provisional_suspects = sorted(set(all_ids) - set(finder.benign_clients))
-        logger.info(f'FIND provisional suspects: {self.provisional_suspects}')
+            logger.info(f'FIND provisional suspects: {self.provisional_suspects}')
         logger.info('Grouping pretraining used isolated non-DP clients; '
                     'formal privacy accountants and noise steps are unchanged.')
         return torch.stack([torch.stack(items).mean(dim=0) for items in vectors])
@@ -204,11 +206,28 @@ class GroupedFedAvg(FedAvg):
         all_ids = list(range(len(self.clients_pool)))
         if self.num_groups == 1:
             return [all_ids]
+        if self.grouping_method == 'random':
+            shuffled = np.random.default_rng(self.config.get('seed', 0)).permutation(all_ids)
+            groups = [sorted(group.tolist()) for group in np.array_split(shuffled, self.num_groups)]
+        else:
+            groups = self._spectral_groups(all_ids)
+
+        if len(groups) != self.num_groups or sorted(sum(groups, [])) != all_ids:
+            raise RuntimeError(f'Invalid grouping result: {groups}')
+        logger.info('Grouping method: %s; group count: %d',
+                    self.grouping_method, self.num_groups)
+        logger.info('Client groups: %s', groups)
+        logger.info('Confirmed malicious clients per group (audit only): %s',
+                    [[client_id for client_id in group if client_id in self.malicious_clients]
+                     for group in groups])
+        return groups
+
+    def _spectral_groups(self, all_ids: List[int]) -> List[List[int]]:
         update_vectors = self._pretrain_updates()
 
         # FIND is only a preliminary screen. Do not use the known attack IDs to
         # construct groups; they become available to the recovery decision later.
-        suspects = self.provisional_suspects
+        suspects = self.provisional_suspects if self.prefilter_find else []
         isolated = []
         if suspects:
             maximum = len(all_ids) - 3 * (self.num_groups - 1)
@@ -229,11 +248,6 @@ class GroupedFedAvg(FedAvg):
             groups = [sorted(isolated)]
         elif remaining_groups == 1:
             groups = ([sorted(isolated)] if isolated else []) + [available]
-        elif self.grouping_method == 'random':
-            shuffled = np.random.default_rng(self.config.get('seed', 0)).permutation(available)
-            groups = ([sorted(isolated)] if isolated else []) + [
-                sorted(group.tolist()) for group in np.array_split(shuffled, remaining_groups)
-            ]
         else:
             norms = torch.linalg.vector_norm(update_vectors, dim=1, keepdim=True).clamp_min(1e-12)
             normalized = update_vectors / norms
@@ -257,14 +271,6 @@ class GroupedFedAvg(FedAvg):
                 [available[position] for position in group] for group in local_groups
             ]
 
-        if len(groups) != self.num_groups or sorted(sum(groups, [])) != all_ids:
-            raise RuntimeError(f'Invalid grouping result: {groups}')
-        logger.info('Grouping method: %s; group count: %d',
-                    self.grouping_method, self.num_groups)
-        logger.info('Client groups: %s', groups)
-        logger.info('Confirmed malicious clients per group (audit only): %s',
-                    [[client_id for client_id in group if client_id in self.malicious_clients]
-                     for group in groups])
         return groups
 
     def _new_group_state(self, group_id: int, client_ids: List[int]) -> GroupState:
