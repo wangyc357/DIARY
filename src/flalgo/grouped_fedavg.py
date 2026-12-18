@@ -5,7 +5,6 @@ from typing import List
 
 import numpy as np
 import torch
-from opacus.accountants.utils import get_noise_multiplier_with_fed_dp_recover
 from sklearn.cluster import SpectralClustering
 
 import src.client as attacker
@@ -418,61 +417,11 @@ class GroupedFedAvg(FedAvg):
             attack_accuracy = self.eval_attack()
             logger.info(f'Grouped global model attack accuracy: {attack_accuracy:.2f}%')
 
-    def _train_quarantined_group(self, state: GroupState):
-        """Train cleared clients from the initial model. No group history exists for DIARY."""
-        cleared = [i for i in state.client_ids if i not in self.malicious_clients]
-        if not cleared:
-            logger.info('Quarantined group %d discarded: no benign clients.', state.group_id)
-            return
-
-        logger.info('Training quarantined group %d during recovery, cleared clients=%s',
-                    state.group_id, cleared)
-        rounds = self.config['FL']['rounds']
-        dp = self.config['Fed_dp']
-        # This group trains from scratch. Budget only the epochs it will execute,
-        # with the training decay schedule and no additional recovery reserve.
-        for client_id in cleared:
-            client = self.clients_pool[client_id]
-            acct = client.acct
-            # Composition already includes past costs, so use the original cap.
-            sigma = get_noise_multiplier_with_fed_dp_recover(
-                target_epsilon=acct.budget,
-                recover_rounds=rounds,
-                recover_steps=client.local_epochs,
-                sample_rate=dp['sample_rate'],
-                delta=dp['delta'],
-                delta_g=dp['delta_g'],
-                eta=dp['eta'],
-                noise_config=dp['noise_config'],
-                history_privacy_costs=acct.privacy_costs,
-                history_deltas=acct.deltas,
-                eps_tolerance=0.01,
-                noise_tolerance=0.0001,
-            )
-            client.prepare_recover(sigma, dp['noise_config'])
-            logger.info('Quarantined group %d client %d: remaining_budget=%s, '
-                        'retraining steps=%d, initial noise_multiplier=%s',
-                        state.group_id, client_id, client.remaining_budget,
-                        rounds * client.local_epochs, sigma)
-
-        for rd in range(rounds):
-            models = []
-            for client_id in cleared:
-                client = self.clients_pool[client_id]
-                client.receive_global_model(state.global_model)
-                local_model, _ = client.local_train()
-                models.append(local_model)
-            state.global_model = average_weights(state.global_model, models)
-            logger.info('Quarantined group %d training round %d, remaining_budget: %s',
-                        state.group_id, rd + 1, [self.clients_pool[i].remaining_budget for i in cleared])
-
-        # Count only participating benign clients in the final aggregation weight.
-        state.client_ids = cleared
-        state.active = True
-
     def _recover_group(self, state: GroupState):
         if state.quarantined:
-            self._train_quarantined_group(state)
+            state.active = False
+            logger.info('Group %d remains quarantined: skipping recovery and final aggregation.',
+                        state.group_id)
             return
         group_malicious_clients = [
             client_id for client_id in self.malicious_clients
@@ -529,8 +478,8 @@ class GroupedFedAvg(FedAvg):
                     [state.group_id for state in self.group_states if state.active])
         logger.info('Retrained groups: %s; discarded groups: %s; untouched groups: %s',
                     [state.group_id for state in self.group_states
-                     if state.active and (state.quarantined or any(
-                         c in self.malicious_clients for c in state.client_ids))],
+                     if state.active and any(
+                         c in self.malicious_clients for c in state.client_ids)],
                     [state.group_id for state in self.group_states if not state.active],
                     [state.group_id for state in self.group_states
                      if not state.quarantined and not any(
