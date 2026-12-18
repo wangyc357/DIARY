@@ -20,6 +20,8 @@ logger = setup_logger()
 class FedAvg:
     """Federated Averaging Strategy class."""
 
+    evaluate_each_round = True
+
     def __init__(
             self,
             global_model: torch.nn.Module,
@@ -198,12 +200,15 @@ class FedAvg:
             logger.info('Training average loss: {:.3f}'.format(round_loss))
             self.train_losses.append(round_loss)
 
+            if not self.evaluate_each_round and rd != self.config['FL']['rounds'] - 1:
+                continue
+
             # evaluate the global model
             test_accuracy, test_loss = evaluate_model(
                 dataset=self.test_dataset,
                 model=self.global_model,
                 loss_function=self.config['Trainer']['loss_function'],
-                device='cuda'
+                device=self.config['Trainer']['device']
             )
             logger.info("Testing accuracy: {:.2f}%, loss: {:.3f}".format(test_accuracy, test_loss))
             MA.append(round(test_accuracy.item(), 2))
@@ -242,7 +247,16 @@ class FedAvg:
                 dp_config=self.config['Fed_dp'],
                 attack_config=self.config['Attack'],
             )
+            if not self.evaluate_each_round:
+                recover_server.evaluate_each_round = False
             self.global_model = recover_server.recover()
+            if not self.evaluate_each_round:
+                test_accuracy, test_loss = evaluate_model(
+                    dataset=self.test_dataset, model=self.global_model,
+                    loss_function=self.config['Trainer']['loss_function'],
+                    device=self.config['Trainer']['device'],
+                )
+                logger.info("Testing accuracy: %.2f%%, loss: %.3f", test_accuracy, test_loss)
 
             client_id = [i for i in range(self.config['FL']['num_clients']) if i not in self.malicious_clients]
             logger.debug(f'Client id:{client_id}')

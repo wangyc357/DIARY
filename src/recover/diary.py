@@ -17,6 +17,9 @@ logger = setup_logger()
 
 
 class DIARY(FedEraser):
+    # Grouped runs evaluate the aggregated model in the server instead.
+    evaluate_each_round = True
+
     def __init__(self,
                  test_dataset,
                  global_model,
@@ -294,6 +297,9 @@ class DIARY(FedEraser):
 
             self.time_cost += time.time() - start_time
 
+            if not self.evaluate_each_round:
+                continue
+
             # evaluate the global model
             test_accuracy, test_loss = evaluate_model(
                 dataset=self.test_dataset,
@@ -309,7 +315,8 @@ class DIARY(FedEraser):
 
         logger.info("----- The recover process end -----")
         logger.info(f"Total time cost: {self.time_cost}s")
-        logger.debug(f'Main Accuracy:{MA}')
-        logger.debug(f'Backdoor Accuracy:{BA}')
+        if self.evaluate_each_round:
+            logger.debug(f'Main Accuracy:{MA}')
+            logger.debug(f'Backdoor Accuracy:{BA}')
 
         return self.global_model
