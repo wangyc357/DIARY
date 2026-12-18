@@ -5,6 +5,7 @@ from typing import List
 
 import numpy as np
 import torch
+from opacus.accountants.utils import get_noise_multiplier_with_fed_dp_recover
 from sklearn.cluster import SpectralClustering
 
 import src.client as attacker
@@ -22,6 +23,8 @@ logger = setup_logger()
 
 class GroupDIARY(recover.DIARY):
     """Keep DIARY recovery usable when FIND leaves a small group no benign candidates."""
+
+    evaluate_each_round = False
 
     def select_client_in_round(self, rd, GM, CM_list, privacy_budgets):
         original = self.aggr_clients[rd]
@@ -61,10 +64,13 @@ class GroupState:
     train_losses: List[float] = field(default_factory=list)
     aggr_clients: List[List[int]] = field(default_factory=list)
     active: bool = True
+    quarantined: bool = False
 
 
 class GroupedFedAvg(FedAvg):
     """DIARY with selectable client grouping and isolated group training."""
+
+    evaluate_each_round = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -100,6 +106,7 @@ class GroupedFedAvg(FedAvg):
         self.client_groups: List[List[int]] = []
         self.group_states: List[GroupState] = []
         self.provisional_suspects: List[int] = []
+        self.quarantined_ids: List[int] = []
         self.pilot_seconds = 0.0
         self.training_seconds = 0.0
         self.recovery_seconds = 0.0
@@ -203,6 +210,7 @@ class GroupedFedAvg(FedAvg):
         return [sorted(group) for group in groups]
 
     def _make_groups(self) -> List[List[int]]:
+        self.quarantined_ids = []
         all_ids = list(range(len(self.clients_pool)))
         if self.num_groups == 1:
             return [all_ids]
@@ -235,7 +243,8 @@ class GroupedFedAvg(FedAvg):
             if len(isolated) < 3:
                 fillers = [client_id for client_id in all_ids if client_id not in suspects]
                 isolated += fillers[:3 - len(isolated)]
-            logger.info('Provisional suspect group: %s', sorted(isolated))
+            self.quarantined_ids = sorted(isolated)
+            logger.info('Provisional suspect group: %s', self.quarantined_ids)
             if len(suspects) > maximum:
                 logger.warning('Only %d/%d provisional suspects fit in one group.',
                                maximum, len(suspects))
@@ -274,10 +283,13 @@ class GroupedFedAvg(FedAvg):
         return groups
 
     def _new_group_state(self, group_id: int, client_ids: List[int]) -> GroupState:
+        quarantined = bool(self.quarantined_ids) and sorted(client_ids) == self.quarantined_ids
         state = GroupState(
             group_id=group_id,
             client_ids=client_ids,
             global_model=copy.deepcopy(self.initial_global_model),
+            quarantined=quarantined,
+            active=not quarantined,
         )
         state.remaining_budgets.append(
             sum(self.clients_pool[client_id].remaining_budget for client_id in client_ids)
@@ -289,9 +301,6 @@ class GroupedFedAvg(FedAvg):
         return np.random.choice(client_ids, select_num, replace=False).tolist()
 
     def _train_group(self, state: GroupState):
-        main_accuracies = []
-        attack_accuracies = []
-
         for rd in range(self.config['FL']['rounds']):
             state.old_global_models.append(copy.deepcopy(state.global_model.state_dict()))
             local_models = []
@@ -327,7 +336,7 @@ class GroupedFedAvg(FedAvg):
             if self.config['FL']['with_DP']:
                 logger.info(f'group {state.group_id} remaining_budget: {remaining_budgets}')
 
-            if self.config['FL']['with_defense']:
+            if self.grouping_method != 'fedcio' and self.config['FL']['with_defense']:
                 defender = getattr(defense, self.config['Defense']['name'])(
                     **self.config['Defense']['args'],
                     adversary_list=self.adversary_list,
@@ -349,30 +358,6 @@ class GroupedFedAvg(FedAvg):
             state.train_losses.append(round_loss)
             logger.info(f'Group {state.group_id} training average loss: {round_loss:.3f}')
 
-            test_accuracy, test_loss = evaluate_model(
-                dataset=self.test_dataset,
-                model=state.global_model,
-                loss_function=self.config['Trainer']['loss_function'],
-                device=self.config['Trainer']['device'],
-            )
-            logger.info(
-                f'Group {state.group_id} testing accuracy: '
-                f'{test_accuracy:.2f}%, loss: {test_loss:.3f}'
-            )
-            main_accuracies.append(round(test_accuracy.item(), 2))
-
-            if self.config['FL']['with_attack']:
-                old_global_model = self.global_model
-                self.global_model = state.global_model
-                attack_accuracy = self.eval_attack()
-                self.global_model = old_global_model
-                logger.info(
-                    f'Group {state.group_id} attack accuracy: {attack_accuracy:.2f}%'
-                )
-                attack_accuracies.append(round(attack_accuracy.item(), 2))
-
-        logger.debug(f'Group {state.group_id} Main Accuracy:{main_accuracies}')
-        logger.debug(f'Group {state.group_id} Attacker Accuracy:{attack_accuracies}')
         logger.debug(f'Group {state.group_id} Privacy Cost:{state.privacy_costs}')
         logger.debug(f'Group {state.group_id} Remaining Budget:{state.remaining_budgets}')
 
@@ -409,6 +394,10 @@ class GroupedFedAvg(FedAvg):
 
         started = time.perf_counter()
         for state in self.group_states:
+            if state.quarantined:
+                logger.info('Group %d quarantined: skipping training and initial aggregation, clients=%s',
+                            state.group_id, state.client_ids)
+                continue
             self._train_group(state)
         self.training_seconds = time.perf_counter() - started
 
@@ -429,7 +418,62 @@ class GroupedFedAvg(FedAvg):
             attack_accuracy = self.eval_attack()
             logger.info(f'Grouped global model attack accuracy: {attack_accuracy:.2f}%')
 
+    def _train_quarantined_group(self, state: GroupState):
+        """Train cleared clients from the initial model. No group history exists for DIARY."""
+        cleared = [i for i in state.client_ids if i not in self.malicious_clients]
+        if not cleared:
+            logger.info('Quarantined group %d discarded: no benign clients.', state.group_id)
+            return
+
+        logger.info('Training quarantined group %d during recovery, cleared clients=%s',
+                    state.group_id, cleared)
+        rounds = self.config['FL']['rounds']
+        dp = self.config['Fed_dp']
+        # This group trains from scratch. Budget only the epochs it will execute,
+        # with the training decay schedule and no additional recovery reserve.
+        for client_id in cleared:
+            client = self.clients_pool[client_id]
+            acct = client.acct
+            # Composition already includes past costs, so use the original cap.
+            sigma = get_noise_multiplier_with_fed_dp_recover(
+                target_epsilon=acct.budget,
+                recover_rounds=rounds,
+                recover_steps=client.local_epochs,
+                sample_rate=dp['sample_rate'],
+                delta=dp['delta'],
+                delta_g=dp['delta_g'],
+                eta=dp['eta'],
+                noise_config=dp['noise_config'],
+                history_privacy_costs=acct.privacy_costs,
+                history_deltas=acct.deltas,
+                eps_tolerance=0.01,
+                noise_tolerance=0.0001,
+            )
+            client.prepare_recover(sigma, dp['noise_config'])
+            logger.info('Quarantined group %d client %d: remaining_budget=%s, '
+                        'retraining steps=%d, initial noise_multiplier=%s',
+                        state.group_id, client_id, client.remaining_budget,
+                        rounds * client.local_epochs, sigma)
+
+        for rd in range(rounds):
+            models = []
+            for client_id in cleared:
+                client = self.clients_pool[client_id]
+                client.receive_global_model(state.global_model)
+                local_model, _ = client.local_train()
+                models.append(local_model)
+            state.global_model = average_weights(state.global_model, models)
+            logger.info('Quarantined group %d training round %d, remaining_budget: %s',
+                        state.group_id, rd + 1, [self.clients_pool[i].remaining_budget for i in cleared])
+
+        # Count only participating benign clients in the final aggregation weight.
+        state.client_ids = cleared
+        state.active = True
+
     def _recover_group(self, state: GroupState):
+        if state.quarantined:
+            self._train_quarantined_group(state)
+            return
         group_malicious_clients = [
             client_id for client_id in self.malicious_clients
             if client_id in state.client_ids
@@ -485,10 +529,12 @@ class GroupedFedAvg(FedAvg):
                     [state.group_id for state in self.group_states if state.active])
         logger.info('Retrained groups: %s; discarded groups: %s; untouched groups: %s',
                     [state.group_id for state in self.group_states
-                     if state.active and any(c in self.malicious_clients for c in state.client_ids)],
+                     if state.active and (state.quarantined or any(
+                         c in self.malicious_clients for c in state.client_ids))],
                     [state.group_id for state in self.group_states if not state.active],
                     [state.group_id for state in self.group_states
-                     if not any(c in self.malicious_clients for c in state.client_ids)])
+                     if not state.quarantined and not any(
+                         c in self.malicious_clients for c in state.client_ids)])
         logger.info('Grouped recovery time: %.3fs', self.recovery_seconds)
         test_accuracy, test_loss = evaluate_model(
             dataset=self.test_dataset,

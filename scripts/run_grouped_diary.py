@@ -8,6 +8,8 @@ Examples:
 All methods use the same seed and source configuration for a given trial.
 Random grouping skips pretraining. Both spectral methods use unnoised pilot updates.
 Only noise_aware uses the optional FIND screen before grouping.
+FedCIO aggregates all participating clients without in-group FIND.
+Only the final training and recovery models are evaluated.
 With one group, the original FedAvg/DIARY path runs without pilot training.
 """
 from __future__ import annotations
@@ -67,6 +69,8 @@ def case_config(source: dict, method: str, groups: int, pilot_rounds: int,
               grouping_pretrain_rounds=pilot_rounds if groups > 1 and method != "random" else 0,
               grouping_prefilter_find=groups > 1 and method == "noise_aware" and prefilter_find,
               group_noise_weight=noise_weight)
+    if groups > 1 and method == "fedcio":
+        fl["with_defense"] = False
     config["seed"] = seed
     # The group count comes from FL.num_clients; align the selector for K=1,
     # where training delegates to the original FedAvg implementation.
@@ -126,6 +130,7 @@ def main() -> int:
             print(f"{dataset} {method}: groups={args.num_groups}, "
                   f"pilot_rounds={case['FL']['grouping_pretrain_rounds']}, "
                   f"prefilter_FIND={case['FL']['grouping_prefilter_find']}, "
+                  f"training_FIND={case['FL']['with_defense']}, "
                   f"training={case['Fed_dp']['noise_config']}, "
                   f"recovery={case['Fed_dp']['new_noise_config']}, "
                   f"budget={case['Fed_dp']['budgets_setting']['name']}, "
