@@ -6,7 +6,7 @@ FL:
   rounds: 30
   recover_rounds: 25
   recover_steps: 2
-  num_clients: 10
+  num_clients: 15
   client_rate: 1.0
   aggregator: averaged_weights
   dataset: mnist
