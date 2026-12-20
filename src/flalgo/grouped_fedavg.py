@@ -141,7 +141,9 @@ class GroupedFedAvg(FedAvg):
             pilot_clients.append(pilot_client)
 
         vectors = [[] for _ in pilot_clients]
-        last_models = []
+        all_ids = list(range(len(pilot_clients)))
+        find_counts = dict.fromkeys(all_ids, 0)
+        finder = defense.FIND(adversary_list=self.adversary_list) if self.prefilter_find else None
         for rd in range(self.pretrain_rounds):
             logger.info('_____ Unnoised grouping pretraining round %d/%d _____',
                         rd + 1, self.pretrain_rounds)
@@ -151,14 +153,19 @@ class GroupedFedAvg(FedAvg):
                 local_model, _ = client.local_train()
                 vectors[client_id].append(self._model_update_vector(local_model, pilot_model))
                 local_models.append(local_model)
-            last_models = local_models
             pilot_model = average_weights(copy.deepcopy(pilot_model), local_models)
+            if finder is not None:
+                finder.exec(copy.deepcopy(pilot_model), local_models, all_ids)
+                flagged = sorted(set(all_ids) - set(finder.benign_clients))
+                for client_id in flagged:
+                    find_counts[client_id] += 1
+                logger.info('FIND pretraining round %d suspects: %s', rd + 1, flagged)
 
-        if self.prefilter_find:
-            finder = defense.FIND(adversary_list=self.adversary_list)
-            all_ids = list(range(len(pilot_clients)))
-            finder.exec(copy.deepcopy(pilot_model), last_models, all_ids)
-            self.provisional_suspects = sorted(set(all_ids) - set(finder.benign_clients))
+        if finder is not None:
+            logger.info('FIND pretraining flag counts by client: %s', find_counts)
+            self.provisional_suspects = [
+                client_id for client_id, count in find_counts.items() if count >= 2
+            ]
             logger.info(f'FIND provisional suspects: {self.provisional_suspects}')
         logger.info('Grouping pretraining used isolated non-DP clients; '
                     'formal privacy accountants and noise steps are unchanged.')
@@ -239,14 +246,15 @@ class GroupedFedAvg(FedAvg):
         if suspects:
             maximum = len(all_ids) - 3 * (self.num_groups - 1)
             isolated = suspects[:maximum]
-            if len(isolated) < 3:
-                fillers = [client_id for client_id in all_ids if client_id not in suspects]
-                isolated += fillers[:3 - len(isolated)]
             self.quarantined_ids = sorted(isolated)
             logger.info('Provisional suspect group: %s', self.quarantined_ids)
             if len(suspects) > maximum:
                 logger.warning('Only %d/%d provisional suspects fit in one group.',
                                maximum, len(suspects))
+        if self.prefilter_find:
+            false_positives = sorted(set(isolated) - set(self.malicious_clients))
+            logger.info('Provisional suspect group false positives (audit only): %d/%d, clients=%s',
+                        len(false_positives), len(isolated), false_positives)
 
         available = [client_id for client_id in all_ids if client_id not in isolated]
         remaining_groups = self.num_groups - bool(isolated)
