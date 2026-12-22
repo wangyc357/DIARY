@@ -275,7 +275,10 @@ class GroupedFedAvg(FedAvg):
                     raise ValueError('noise_aware grouping requires finite positive noise multipliers')
                 noise_similarity = np.exp(-np.abs(np.log(noise[:, None] / noise[None, :])))
                 weight = self.group_noise_weight
-                affinity = (1 - weight) * affinity + weight * noise_similarity
+                similarity = (1 - weight) * affinity + weight * noise_similarity
+                # Give dissimilar clients stronger edges in the grouping graph.
+                affinity = 1.0 - similarity
+                logger.info('Noise-aware spectral grouping uses dissimilarity as affinity.')
             sub_affinity = affinity[np.ix_(available, available)]
             np.fill_diagonal(sub_affinity, 1.0)
             labels = SpectralClustering(
