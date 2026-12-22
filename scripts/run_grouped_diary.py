@@ -25,10 +25,18 @@ from pathlib import Path
 
 import yaml
 
+if __package__:
+    from .run_four_noise_strategies import BUDGET_DISTRIBUTIONS, apply_budget_distribution
+else:
+    from run_four_noise_strategies import BUDGET_DISTRIBUTIONS, apply_budget_distribution
+
 
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = ("random", "fedcio", "noise_aware")
-THREE_LEVELS = [[0.3, 0.4, 0.3], [5.0, 8.0, 10.0]]
+# ThreeLevels
+# BoundedPareto
+# BoundedMixGauss
+DEFAULT_BUDGET_DISTRIBUTION = "ThreeLevels"
 
 
 def read_yaml(path: Path) -> dict:
@@ -80,8 +88,6 @@ def case_config(source: dict, method: str, groups: int, pilot_rounds: int,
     recover_decay = dp["new_noise_config"].get("decay_rate", 0.05)
     dp["noise_config"] = {"type": "IPLN", "decay_rate": train_decay}
     dp["new_noise_config"] = {"type": "IPLN", "decay_rate": recover_decay}
-    dp["budgets_setting"].update(name="ThreeLevels", args=copy.deepcopy(THREE_LEVELS),
-                                  min_epsilon=1.0, max_epsilon=10.0)
     config["Recover"]["args"]["recalculate_noise"] = True
     return config
 
@@ -96,6 +102,9 @@ def main() -> int:
     parser.add_argument("--datasets", nargs="+", choices=("mnist", "fmnist"),
                         default=("mnist", "fmnist"))
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    parser.add_argument("--budget-distribution", choices=BUDGET_DISTRIBUTIONS,
+                        default=DEFAULT_BUDGET_DISTRIBUTION,
+                        help="Privacy budget distribution (default: %(default)s)")
     parser.add_argument("--num-groups", type=int, default=3)
     parser.add_argument("--pilot-rounds", type=int, default=3,
                         help="Unnoised pilot rounds for spectral methods with multiple groups")
@@ -119,6 +128,9 @@ def main() -> int:
     sources = {}
     for dataset in args.datasets:
         source = source_config(dataset)
+        source["Fed_dp"] = apply_budget_distribution(
+            source["Fed_dp"], args.budget_distribution, max_epsilon=None
+        )
         num_clients = source["FL"]["num_clients"]
         if not 1 <= args.num_groups <= num_clients // 3:
             parser.error(f"{dataset}: --num-groups must be 1..{num_clients // 3} "
@@ -159,7 +171,8 @@ def main() -> int:
                 config_path = case_dir / "config.yaml"
                 console_path = case_dir / "console.log"
                 write_yaml(config_path, case)
-                log_prefix = f"DIARY_DIPLN_{method}_K{args.num_groups}_ThreeLevels_"
+                budget_name = case["Fed_dp"]["budgets_setting"]["name"]
+                log_prefix = f"DIARY_DIPLN_{method}_K{args.num_groups}_{budget_name}_"
                 before = set(log_dir.glob(f"{log_prefix}*.log"))
                 print(f"[{dataset} {run}/{args.runs} {method}] running", flush=True)
                 with console_path.open("w", encoding="utf-8") as console:
