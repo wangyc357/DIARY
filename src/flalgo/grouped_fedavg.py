@@ -6,6 +6,7 @@ from typing import List
 import numpy as np
 import torch
 from sklearn.cluster import SpectralClustering
+from opacus import PrivacyEngine
 
 import src.client as attacker
 from src import defense, recover
@@ -120,7 +121,7 @@ class GroupedFedAvg(FedAvg):
         return torch.cat(updates)
 
     def _pretrain_updates(self) -> torch.Tensor:
-        """Collect unnoised pilot features without touching formal clients or budgets."""
+        """Collect pilot updates with separate accounting for FIND pretraining."""
         pilot_model = copy.deepcopy(self.initial_global_model)
         pilot_clients = []
         for client_id in range(self.config['FL']['num_clients']):
@@ -140,18 +141,59 @@ class GroupedFedAvg(FedAvg):
                 )
             pilot_clients.append(pilot_client)
 
+        pilot_epsilon = 1.0
+        pilot_delta = float(self.config['Fed_dp']['delta'])
+        private_pilots = {}
+        if self.prefilter_find:
+            for client in pilot_clients:
+                if client.id in self.adversary_list:
+                    continue
+                engine = PrivacyEngine(accountant="rdp")
+                model, optimizer, loader = engine.make_private_with_epsilon(
+                    module=client.model,
+                    optimizer=client.optimizer,
+                    data_loader=client.train_dl,
+                    target_epsilon=pilot_epsilon,
+                    target_delta=pilot_delta,
+                    epochs=self.pretrain_rounds * client.local_epochs,
+                    max_grad_norm=self.config['Fed_dp']['max_grad_norm'],
+                )
+                private_pilots[client.id] = (model, optimizer, loader, engine)
+            logger.info('FIND pilot target per normal client: epsilon=%g, delta=%g over %d rounds',
+                        pilot_epsilon, pilot_delta, self.pretrain_rounds)
+
         vectors = [[] for _ in pilot_clients]
         for rd in range(self.pretrain_rounds):
-            logger.info('_____ Unnoised grouping pretraining round %d/%d _____',
+            logger.info('_____ Grouping pretraining round %d/%d _____',
                         rd + 1, self.pretrain_rounds)
             local_models = []
             for client_id, client in enumerate(pilot_clients):
                 client.receive_global_model(pilot_model)
-                local_model, _ = client.local_train()
+                if client_id in private_pilots:
+                    model, optimizer, loader, _ = private_pilots[client_id]
+                    model.train()
+                    for _ in range(client.local_epochs):
+                        for data, target in loader:
+                            optimizer.zero_grad()
+                            data, target = data.to(client.device), target.to(client.device)
+                            if data.size(0):
+                                loss = client.loss_function(model(data), target)
+                            else:
+                                # An empty Poisson draw still takes a noise-only step.
+                                dummy = data.new_zeros((1, *data.shape[1:]))
+                                loss = model(dummy).sum() * 0
+                            loss.backward()
+                            optimizer.step()
+                    local_model = client.model
+                else:
+                    local_model, _ = client.local_train()
                 vectors[client_id].append(self._model_update_vector(local_model, pilot_model))
                 local_models.append(local_model)
             pilot_model = average_weights(copy.deepcopy(pilot_model), local_models)
-        logger.info('Grouping pretraining used isolated non-DP clients; '
+        for client_id, (_, _, _, engine) in private_pilots.items():
+            logger.info('FIND pilot client %d spent epsilon=%.6f at delta=%g',
+                        client_id, engine.get_epsilon(pilot_delta), pilot_delta)
+        logger.info('Grouping pretraining used isolated clients; '
                     'formal privacy accountants and noise steps are unchanged.')
         return torch.stack([torch.stack(items).mean(dim=0) for items in vectors])
 
