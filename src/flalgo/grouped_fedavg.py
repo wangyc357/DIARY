@@ -141,9 +141,6 @@ class GroupedFedAvg(FedAvg):
             pilot_clients.append(pilot_client)
 
         vectors = [[] for _ in pilot_clients]
-        all_ids = list(range(len(pilot_clients)))
-        find_counts = dict.fromkeys(all_ids, 0)
-        finder = defense.FIND(adversary_list=self.adversary_list) if self.prefilter_find else None
         for rd in range(self.pretrain_rounds):
             logger.info('_____ Unnoised grouping pretraining round %d/%d _____',
                         rd + 1, self.pretrain_rounds)
@@ -154,19 +151,6 @@ class GroupedFedAvg(FedAvg):
                 vectors[client_id].append(self._model_update_vector(local_model, pilot_model))
                 local_models.append(local_model)
             pilot_model = average_weights(copy.deepcopy(pilot_model), local_models)
-            if finder is not None:
-                finder.exec(copy.deepcopy(pilot_model), local_models, all_ids)
-                flagged = sorted(set(all_ids) - set(finder.benign_clients))
-                for client_id in flagged:
-                    find_counts[client_id] += 1
-                logger.info('FIND pretraining round %d suspects: %s', rd + 1, flagged)
-
-        if finder is not None:
-            logger.info('FIND pretraining flag counts by client: %s', find_counts)
-            self.provisional_suspects = [
-                client_id for client_id, count in find_counts.items() if count >= 2
-            ]
-            logger.info(f'FIND provisional suspects: {self.provisional_suspects}')
         logger.info('Grouping pretraining used isolated non-DP clients; '
                     'formal privacy accountants and noise steps are unchanged.')
         return torch.stack([torch.stack(items).mean(dim=0) for items in vectors])
@@ -236,28 +220,42 @@ class GroupedFedAvg(FedAvg):
                      for group in groups])
         return groups
 
+    @staticmethod
+    def _fedcio_affinity(update_vectors: torch.Tensor) -> np.ndarray:
+        norms = torch.linalg.vector_norm(update_vectors, dim=1, keepdim=True).clamp_min(1e-12)
+        normalized = update_vectors / norms
+        cosine = (normalized @ normalized.T).numpy()
+        return np.clip((cosine + 1.0) / 2.0, 0.0, 1.0)
+
     def _spectral_groups(self, all_ids: List[int]) -> List[List[int]]:
         update_vectors = self._pretrain_updates()
 
-        # FIND is only a preliminary screen. Do not use the known attack IDs to
-        # construct groups; they become available to the recovery decision later.
-        suspects = self.provisional_suspects if self.prefilter_find else []
         isolated = []
-        if suspects:
-            maximum = len(all_ids) - 3 * (self.num_groups - 1)
-            isolated = suspects[:maximum]
-            self.quarantined_ids = sorted(isolated)
-            logger.info('Provisional suspect group: %s', self.quarantined_ids)
-            if len(suspects) > maximum:
-                logger.warning('Only %d/%d provisional suspects fit in one group.',
-                               maximum, len(suspects))
         if self.prefilter_find:
+            affinity = self._fedcio_affinity(update_vectors)
+            np.fill_diagonal(affinity, 1.0)
+            labels = SpectralClustering(
+                n_clusters=2, affinity='precomputed',
+                assign_labels='kmeans', random_state=self.config.get('seed', 0),
+            ).fit_predict(affinity)
+            groups = [[client_id for client_id, label in zip(all_ids, labels)
+                       if label == group_id] for group_id in range(2)]
+            if not all(groups):
+                raise RuntimeError('FIND spectral clustering did not produce two nonempty groups')
+            # Use the smallest client ID to break a tie between equally sized clusters.
+            isolated = min(groups, key=lambda group: (len(group), group[0]))
+            self.provisional_suspects = sorted(isolated)
+            self.quarantined_ids = self.provisional_suspects.copy()
+            logger.info('FIND provisional suspects: %s', self.provisional_suspects)
+            logger.info('Provisional suspect group: %s', self.quarantined_ids)
             false_positives = sorted(set(isolated) - set(self.malicious_clients))
             logger.info('Provisional suspect group false positives (audit only): %d/%d, clients=%s',
                         len(false_positives), len(isolated), false_positives)
 
         available = [client_id for client_id in all_ids if client_id not in isolated]
         remaining_groups = self.num_groups - bool(isolated)
+        if self.prefilter_find and remaining_groups == 1:
+            return [sorted(isolated), available]
         if len(available) < 3 * remaining_groups:
             raise ValueError('Not enough clients to form groups of at least three')
         if not remaining_groups:
@@ -265,10 +263,7 @@ class GroupedFedAvg(FedAvg):
         elif remaining_groups == 1:
             groups = ([sorted(isolated)] if isolated else []) + [available]
         else:
-            norms = torch.linalg.vector_norm(update_vectors, dim=1, keepdim=True).clamp_min(1e-12)
-            normalized = update_vectors / norms
-            cosine = (normalized @ normalized.T).numpy()
-            affinity = np.clip((cosine + 1.0) / 2.0, 0.0, 1.0)
+            affinity = self._fedcio_affinity(update_vectors)
             if self.grouping_method == 'noise_aware':
                 noise = np.asarray(self.initial_noise_multipliers, dtype=float)
                 if not np.all(np.isfinite(noise)) or np.any(noise <= 0):
