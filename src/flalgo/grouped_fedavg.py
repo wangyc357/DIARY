@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from sklearn.cluster import SpectralClustering
 from opacus import PrivacyEngine
+from opacus.accountants.utils import get_noise_multiplier_with_fed_dp_recover
 
 import src.client as attacker
 from src import defense, recover
@@ -484,27 +485,91 @@ class GroupedFedAvg(FedAvg):
             attack_accuracy = self.eval_attack()
             logger.info(f'Grouped global model attack accuracy: {attack_accuracy:.2f}%')
 
-    def _recover_group(self, state: GroupState):
+    def _continue_group_training(self, state: GroupState) -> bool:
+        rounds = self.config['FL']['recover_rounds']
+        epochs = self.config['Recover']['args']['local_epochs']
+        if rounds <= 0 or epochs <= 0:
+            return False
+
+        dp = self.config['Fed_dp']
+        participants = []
+        for client_id in state.client_ids:
+            client = self.clients_pool[client_id]
+            acct = client.acct
+            if acct is not None:
+                if client.remaining_budget <= 0:
+                    logger.info('Skipping recovery training for client %d: no remaining budget.', client_id)
+                    continue
+                try:
+                    sigma = get_noise_multiplier_with_fed_dp_recover(
+                        target_epsilon=acct.budget, recover_rounds=rounds, recover_steps=epochs,
+                        sample_rate=dp['sample_rate'], delta=dp['delta'], delta_g=dp['delta_g'],
+                        eta=dp['eta'], noise_config=dp['new_noise_config'],
+                        history_privacy_costs=acct.privacy_costs, history_deltas=acct.deltas,
+                    )
+                except ValueError as exc:
+                    if str(exc) != 'The privacy budget is too low.':
+                        raise
+                    logger.info('Skipping recovery training for client %d: %s', client_id, exc)
+                    continue
+                client.prepare_recover(sigma, dp['new_noise_config'])
+            participants.append(client_id)
+
+        if not participants:
+            return False
+        logger.info('Group %d recovery training without rollback: clients=%s, rounds=%d, local_epochs=%d',
+                    state.group_id, participants, rounds, epochs)
+        for _ in range(rounds):
+            models = []
+            for client_id in participants:
+                client = self.clients_pool[client_id]
+                original_epochs = client.local_epochs
+                client.local_epochs = epochs
+                try:
+                    client.receive_global_model(state.global_model)
+                    model, _ = client.local_train()
+                    models.append(model)
+                finally:
+                    client.local_epochs = original_epochs
+            state.global_model = average_weights(state.global_model, models)
+        logger.info('Group %d remaining budgets after recovery training: %s', state.group_id,
+                    {i: self.clients_pool[i].remaining_budget for i in participants})
+        if state.quarantined:
+            state.client_ids = participants
+            state.active = True
+        return True
+
+    def _recover_group(self, state: GroupState, all_malicious_isolated: bool = False) -> bool:
         if state.quarantined:
             state.active = False
+            if self.grouping_method == 'noise_aware':
+                benign_ids = [i for i in state.client_ids if i not in self.malicious_clients]
+                if benign_ids:
+                    state.client_ids = benign_ids
+                    # Reuse a trained global model only when every attacker was isolated.
+                    if all_malicious_isolated:
+                        state.global_model = copy.deepcopy(self.global_model)
+                    return self._continue_group_training(state)
             logger.info('Group %d remains quarantined: skipping recovery and final aggregation.',
                         state.group_id)
-            return
+            return False
         group_malicious_clients = [
             client_id for client_id in self.malicious_clients
             if client_id in state.client_ids
         ]
         if not group_malicious_clients:
+            if all_malicious_isolated:
+                return self._continue_group_training(state)
             logger.info(
                 f'Group {state.group_id} has no malicious client; recovery is skipped.'
             )
-            return
+            return False
 
         if len(group_malicious_clients) == len(state.client_ids):
             state.active = False
             logger.info('Group %d contains only confirmed malicious clients; '
                         'discarding its model without retraining.', state.group_id)
-            return
+            return False
 
         logger.info(f'________Begin Recover Group {state.group_id}________')
         recover_server = GroupDIARY(
@@ -527,6 +592,7 @@ class GroupedFedAvg(FedAvg):
             attack_config=self.config['Attack'],
         )
         state.global_model = recover_server.recover()
+        return True
 
     def fl_recover(self):
         if self.num_groups == 1:
@@ -536,21 +602,24 @@ class GroupedFedAvg(FedAvg):
             return
 
         started = time.perf_counter()
+        all_malicious_isolated = (
+            self.grouping_method == 'noise_aware' and bool(self.malicious_clients)
+            and set(self.malicious_clients).issubset(self.quarantined_ids)
+        )
+        trained_groups = []
         for state in self.group_states:
-            self._recover_group(state)
+            if self._recover_group(state, all_malicious_isolated):
+                trained_groups.append(state.group_id)
 
         self._aggregate_group_models()
         self.recovery_seconds = time.perf_counter() - started
         logger.info('Active groups after recovery: %s',
                     [state.group_id for state in self.group_states if state.active])
         logger.info('Retrained groups: %s; discarded groups: %s; untouched groups: %s',
-                    [state.group_id for state in self.group_states
-                     if state.active and any(
-                         c in self.malicious_clients for c in state.client_ids)],
+                    trained_groups,
                     [state.group_id for state in self.group_states if not state.active],
                     [state.group_id for state in self.group_states
-                     if not state.quarantined and not any(
-                         c in self.malicious_clients for c in state.client_ids)])
+                     if state.active and state.group_id not in trained_groups])
         logger.info('Grouped recovery time: %.3fs', self.recovery_seconds)
         test_accuracy, test_loss = evaluate_model(
             dataset=self.test_dataset,
