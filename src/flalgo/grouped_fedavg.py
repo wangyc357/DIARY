@@ -269,23 +269,26 @@ class GroupedFedAvg(FedAvg):
         cosine = (normalized @ normalized.T).numpy()
         return np.clip((cosine + 1.0) / 2.0, 0.0, 1.0)
 
+    def _spectral_suspects(self, update_vectors: torch.Tensor, all_ids: List[int]) -> List[int]:
+        affinity = self._fedcio_affinity(update_vectors)
+        np.fill_diagonal(affinity, 1.0)
+        labels = SpectralClustering(
+            n_clusters=2, affinity='precomputed',
+            assign_labels='kmeans', random_state=self.config.get('seed', 0),
+        ).fit_predict(affinity)
+        groups = [[client_id for client_id, label in zip(all_ids, labels)
+                   if label == group_id] for group_id in range(2)]
+        if not all(groups):
+            raise RuntimeError('Spectral screening did not produce two nonempty groups')
+        # Use the smallest client ID to break a tie between equally sized clusters.
+        return min(groups, key=lambda group: (len(group), min(group)))
+
     def _spectral_groups(self, all_ids: List[int]) -> List[List[int]]:
         update_vectors = self._pretrain_updates()
 
         isolated = []
         if self.prefilter_find:
-            affinity = self._fedcio_affinity(update_vectors)
-            np.fill_diagonal(affinity, 1.0)
-            labels = SpectralClustering(
-                n_clusters=2, affinity='precomputed',
-                assign_labels='kmeans', random_state=self.config.get('seed', 0),
-            ).fit_predict(affinity)
-            groups = [[client_id for client_id, label in zip(all_ids, labels)
-                       if label == group_id] for group_id in range(2)]
-            if not all(groups):
-                raise RuntimeError('FIND spectral clustering did not produce two nonempty groups')
-            # Use the smallest client ID to break a tie between equally sized clusters.
-            isolated = min(groups, key=lambda group: (len(group), group[0]))
+            isolated = self._spectral_suspects(update_vectors, all_ids)
             self.provisional_suspects = sorted(isolated)
             self.quarantined_ids = self.provisional_suspects.copy()
             logger.info('FIND provisional suspects: %s', self.provisional_suspects)
@@ -383,7 +386,23 @@ class GroupedFedAvg(FedAvg):
             if self.config['FL']['with_DP']:
                 logger.info(f'group {state.group_id} remaining_budget: {remaining_budgets}')
 
-            if self.grouping_method != 'fedcio' and self.config['FL']['with_defense']:
+            if self.grouping_method == 'noise_aware' and self.config['FL']['with_defense']:
+                suspects = []
+                if len(selected_clients) >= 3:
+                    update_vectors = torch.stack([
+                        self._model_update_vector(model, state.global_model) for model in local_models
+                    ])
+                    suspects = self._spectral_suspects(update_vectors, selected_clients)
+                else:
+                    logger.info('Group %d round %d: skipping spectral screening with fewer than three clients.',
+                                state.group_id, rd)
+                suspect_ids = set(suspects)
+                kept = [(client_id, model) for client_id, model in zip(selected_clients, local_models)
+                        if client_id not in suspect_ids]
+                state.global_model = average_weights(state.global_model, [model for _, model in kept])
+                state.aggr_clients.append([client_id for client_id, _ in kept])
+                logger.info('Group %d round %d spectral suspects: %s', state.group_id, rd, sorted(suspects))
+            elif self.grouping_method != 'fedcio' and self.config['FL']['with_defense']:
                 defender = getattr(defense, self.config['Defense']['name'])(
                     **self.config['Defense']['args'],
                     adversary_list=self.adversary_list,
