@@ -17,6 +17,7 @@ from src.utils import setup_logger
 from src.utils.helper import evaluate_dba, evaluate_model
 
 from .fedavg import FedAvg
+from .fusion_diagnostics import log_fusion_diagnostics
 
 
 logger = setup_logger()
@@ -495,6 +496,8 @@ class GroupedFedAvg(FedAvg):
             logger.info(f'Grouped global model attack accuracy: {attack_accuracy:.2f}%')
 
         self._log_group_metrics('Training')
+        log_fusion_diagnostics('Training', self.grouping_method, self.group_states,
+                               self.global_model, self.test_dataset, self.config['Trainer'])
 
     def _continue_group_training(self, state: GroupState) -> bool:
         rounds = self.config['FL']['recover_rounds']
@@ -648,3 +651,5 @@ class GroupedFedAvg(FedAvg):
             logger.info(f'Attack accuracy: {attack_accuracy:.2f}%')
 
         self._log_group_metrics('Recovery')
+        log_fusion_diagnostics('Recovery', self.grouping_method, self.group_states,
+                               self.global_model, self.test_dataset, self.config['Trainer'])
