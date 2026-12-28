@@ -14,7 +14,7 @@ from src import defense, recover
 from src.aggregator import average_weights
 from src.client import Client
 from src.utils import setup_logger
-from src.utils.helper import evaluate_model
+from src.utils.helper import evaluate_dba, evaluate_model
 
 from .fedavg import FedAvg
 
@@ -387,23 +387,7 @@ class GroupedFedAvg(FedAvg):
             if self.config['FL']['with_DP']:
                 logger.info(f'group {state.group_id} remaining_budget: {remaining_budgets}')
 
-            if self.grouping_method == 'noise_aware' and self.config['FL']['with_defense']:
-                suspects = []
-                if len(selected_clients) >= 3:
-                    update_vectors = torch.stack([
-                        self._model_update_vector(model, state.global_model) for model in local_models
-                    ])
-                    suspects = self._spectral_suspects(update_vectors, selected_clients)
-                else:
-                    logger.info('Group %d round %d: skipping spectral screening with fewer than three clients.',
-                                state.group_id, rd)
-                suspect_ids = set(suspects)
-                kept = [(client_id, model) for client_id, model in zip(selected_clients, local_models)
-                        if client_id not in suspect_ids]
-                state.global_model = average_weights(state.global_model, [model for _, model in kept])
-                state.aggr_clients.append([client_id for client_id, _ in kept])
-                logger.info('Group %d round %d spectral suspects: %s', state.group_id, rd, sorted(suspects))
-            elif self.grouping_method != 'fedcio' and self.config['FL']['with_defense']:
+            if self.grouping_method == 'random' and self.config['FL']['with_defense']:
                 defender = getattr(defense, self.config['Defense']['name'])(
                     **self.config['Defense']['args'],
                     adversary_list=self.adversary_list,
@@ -447,6 +431,31 @@ class GroupedFedAvg(FedAvg):
 
         self.global_model = result
 
+    @torch.random.fork_rng(devices=[])
+    def _log_group_metrics(self, phase: str):
+        # Keep test loader seeds and DBA shuffling independent of recovery.
+        rng = np.random.get_state()
+        trainer = self.config['Trainer']
+        try:
+            for state in self.group_states:
+                if not state.active:
+                    continue
+                model = state.global_model
+                was_training = model.training
+                try:
+                    ma, loss = evaluate_model(self.test_dataset, model, trainer['loss_function'],
+                                              trainer['device'])
+                    ba = 'N/A'
+                    if self.config['FL']['with_attack'] and self.config['Attack']['name'] == 'DBA':
+                        accuracy, _ = evaluate_dba(self.test_dataset, model, **self.config['Attack']['args'])
+                        ba = f'{accuracy:.2f}%'
+                    logger.info('%s Group %d test: MA=%.2f%%, BA=%s, Loss=%.3f',
+                                phase, state.group_id, ma, ba, loss)
+                finally:
+                    model.train(was_training)
+        finally:
+            np.random.set_state(rng)
+
     def fl_train(self):
         if self.num_groups == 1:
             logger.info('One group: using original FedAvg training without grouping pretraining.')
@@ -484,6 +493,8 @@ class GroupedFedAvg(FedAvg):
         if self.config['FL']['with_attack']:
             attack_accuracy = self.eval_attack()
             logger.info(f'Grouped global model attack accuracy: {attack_accuracy:.2f}%')
+
+        self._log_group_metrics('Training')
 
     def _continue_group_training(self, state: GroupState) -> bool:
         rounds = self.config['FL']['recover_rounds']
@@ -635,3 +646,5 @@ class GroupedFedAvg(FedAvg):
         if self.config['FL']['with_attack']:
             attack_accuracy = self.eval_attack()
             logger.info(f'Attack accuracy: {attack_accuracy:.2f}%')
+
+        self._log_group_metrics('Recovery')
