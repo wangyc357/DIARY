@@ -3,6 +3,7 @@
 Examples:
     python scripts/run_grouped_diary.py --datasets mnist --num-groups 3
     python scripts/run_grouped_diary.py --datasets mnist fmnist --runs 3
+    python scripts/run_grouped_diary.py --mnist-target 5 --fmnist-target 2 --dry-run
     python scripts/run_grouped_diary.py --datasets fmnist --methods noise_aware --dry-run
 
 All methods use the same seed and source configuration for a given trial.
@@ -37,6 +38,10 @@ METHODS = ("random", "fedcio", "noise_aware")
 # BoundedPareto
 # BoundedMixGauss
 DEFAULT_BUDGET_DISTRIBUTION = "ThreeLevels"
+
+# DBA target labels for both training and BA evaluation (0-9).
+MNIST_TARGET = 2
+FMNIST_TARGET = 2
 
 
 def read_yaml(path: Path) -> dict:
@@ -102,6 +107,10 @@ def main() -> int:
     parser.add_argument("--datasets", nargs="+", choices=("mnist", "fmnist"),
                         default=("mnist", "fmnist"))
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    parser.add_argument("--mnist-target", type=int, choices=range(10), default=MNIST_TARGET,
+                        help="MNIST DBA target digit (default: %(default)s)")
+    parser.add_argument("--fmnist-target", type=int, choices=range(10), default=FMNIST_TARGET,
+                        help="Fashion-MNIST DBA target class (default: %(default)s)")
     parser.add_argument("--budget-distribution", choices=BUDGET_DISTRIBUTIONS,
                         default=DEFAULT_BUDGET_DISTRIBUTION,
                         help="Privacy budget distribution (default: %(default)s)")
@@ -125,9 +134,14 @@ def main() -> int:
     if args.num_groups > 1 and args.pilot_rounds == 0 and any(m != "random" for m in args.methods):
         parser.error("Spectral grouping requires at least one pilot round")
 
+    targets = {"mnist": args.mnist_target, "fmnist": args.fmnist_target}
     sources = {}
     for dataset in args.datasets:
         source = source_config(dataset)
+        target = targets[dataset]
+        if type(target) is not int or not 0 <= target <= 9:
+            parser.error(f"{dataset}: target must be an integer from 0 to 9")
+        source["Attack"]["args"]["poison_label_swap"] = target
         source["Fed_dp"] = apply_budget_distribution(
             source["Fed_dp"], args.budget_distribution, max_epsilon=None
         )
@@ -140,6 +154,7 @@ def main() -> int:
             case = case_config(source, method, args.num_groups, args.pilot_rounds,
                                args.noise_weight, args.prefilter_find, source["seed"])
             print(f"{dataset} {method}: groups={args.num_groups}, "
+                  f"poison_label_swap={target}, "
                   f"pilot_rounds={case['FL']['grouping_pretrain_rounds']}, "
                   f"prefilter_FIND={case['FL']['grouping_prefilter_find']}, "
                   f"training_FIND={case['FL']['with_defense']}, "
@@ -189,6 +204,7 @@ def main() -> int:
                 with summary.open("a", encoding="utf-8") as stream:
                     stream.write(json.dumps({"dataset": dataset, "run": run,
                                              "method": method, "num_groups": args.num_groups,
+                                             "poison_label_swap": case["Attack"]["args"]["poison_label_swap"],
                                              "config": str(config_path), "logs": saved,
                                              "exit_code": result.returncode}) + "\n")
                 if result.returncode or not saved:
