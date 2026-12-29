@@ -27,7 +27,7 @@ def _matching(matrix):
     matched = values[rows, cols].mean()
     return dict(diagonal_mean=float(diagonal), matched_mean=float(matched),
                 gain=float(matched - diagonal), moved=int((rows != cols).sum()),
-                assignment=cols.tolist(), matrix=values.round(6).tolist())
+                assignment=cols.tolist())
 
 
 def _evaluate(model, batches, loss_fn):
@@ -165,7 +165,8 @@ def _diagnose(phase, method, active, fused, dataset, trainer):
             x = left.get_submodule(name).weight.flatten(1)
             y = right.get_submodule(name).weight.flatten(1)
             cosine = F.normalize(x) @ F.normalize(y).T
-            record('alignment', pair=[a, b], layer=name, kernel_l2=(x - y).norm().item(),
+            # The original 'alignment' record implies full matrices to existing plotters.
+            record('alignment_summary', pair=[a, b], layer=name, kernel_l2=(x - y).norm().item(),
                    kernel_cosine=_matching(cosine),
                    activation_correlation=_matching(corr))
         curve = _interpolate(left, right, batches, loss_fn, (scores[a], scores[b]))

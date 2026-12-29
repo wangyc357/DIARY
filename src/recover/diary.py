@@ -19,6 +19,7 @@ logger = setup_logger()
 class DIARY(FedEraser):
     # Grouped runs evaluate the aggregated model in the server instead.
     evaluate_each_round = True
+    round_logger = None
 
     def __init__(self,
                  test_dataset,
@@ -296,6 +297,9 @@ class DIARY(FedEraser):
 
 
             self.time_cost += time.time() - start_time
+
+            if self.round_logger is not None:
+                self.round_logger(rd + 1, self.global_model, remaining_clients_id, round_loss)
 
             if not self.evaluate_each_round:
                 continue
