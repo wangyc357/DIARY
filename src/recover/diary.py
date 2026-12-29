@@ -19,7 +19,6 @@ logger = setup_logger()
 class DIARY(FedEraser):
     # Grouped runs evaluate the aggregated model in the server instead.
     evaluate_each_round = True
-    round_logger = None
 
     def __init__(self,
                  test_dataset,
@@ -70,8 +69,11 @@ class DIARY(FedEraser):
         self.aggr_clients = aggr_clients
         self.dp_config = dp_config
 
-    def recover(self):
-        start_time = time.time()
+    def select_recovery_plan(self):
+        """Select chronological rounds and their client IDs before any rollback."""
+        self.list_select_rounds = []
+        self.list_select_clients = []
+        self.window_size = 0
         start_round = 0
         start_loss = self.train_losses[0]
         start_budget = self.remaining_budgets[0]
@@ -99,6 +101,9 @@ class DIARY(FedEraser):
         logger.info(f'DIARY select rounds: {self.list_select_rounds}')
         logger.info(f'DIARY select clients: {self.list_select_clients}')
 
+    def recover(self):
+        start_time = time.time()
+        self.select_recovery_plan()
         rollback_round = self.adaptive_rollback()
         index = self.list_select_rounds.index(rollback_round)
         self.list_select_rounds = self.list_select_rounds[index:]
@@ -297,9 +302,6 @@ class DIARY(FedEraser):
 
 
             self.time_cost += time.time() - start_time
-
-            if self.round_logger is not None:
-                self.round_logger(rd + 1, self.global_model, remaining_clients_id, round_loss)
 
             if not self.evaluate_each_round:
                 continue

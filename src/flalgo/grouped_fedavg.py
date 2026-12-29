@@ -1,9 +1,7 @@
 import copy
-import json
-import random
 import time
+from collections import Counter
 from dataclasses import dataclass, field
-from functools import partial
 from typing import List
 
 import numpy as np
@@ -355,38 +353,6 @@ class GroupedFedAvg(FedAvg):
         select_num = int(self.selector.client_rate * len(client_ids))
         return np.random.choice(client_ids, select_num, replace=False).tolist()
 
-    def _log_convergence(self, phase, group_id, round_number, model, contributors, local_loss):
-        if round_number % 5:
-            return
-
-        # Noise changes each local epoch. Read the last value used, without stepping it.
-        noise = {}
-        for client_id in contributors:
-            optimizer = self.clients_pool[client_id].optimizer
-            sigma = getattr(optimizer, 'noise_multiplier', None)
-            noise[int(client_id)] = float(sigma) if sigma is not None else None
-        multipliers = [v for v in noise.values() if v is not None]
-
-        # Evaluation must not change model state or subsequent client sampling / DP noise.
-        trainer = self.config['Trainer']
-        device = torch.device(trainer['device'])
-        python_rng, numpy_rng = random.getstate(), np.random.get_state()
-        try:
-            with torch.random.fork_rng(devices=[device] if device.type == 'cuda' else []):
-                ma, loss = evaluate_model(self.test_dataset, copy.deepcopy(model),
-                                          trainer['loss_function'], trainer['device'])
-        finally:
-            random.setstate(python_rng)
-            np.random.set_state(numpy_rng)
-
-        logger.info('GroupConvergence %s', json.dumps({
-            'phase': phase, 'method': self.grouping_method, 'group_id': group_id,
-            'round': round_number, 'ma_pct': float(ma), 'test_loss': float(loss),
-            'local_train_loss': float(local_loss),
-            'noise_multiplier_mean': sum(multipliers) / len(multipliers) if multipliers else None,
-            'noise_multiplier_by_client': noise,
-        }))
-
     def _train_group(self, state: GroupState):
         for rd in range(self.config['FL']['rounds']):
             state.old_global_models.append(copy.deepcopy(state.global_model.state_dict()))
@@ -444,8 +410,6 @@ class GroupedFedAvg(FedAvg):
             round_loss = sum(local_losses) / len(local_losses)
             state.train_losses.append(round_loss)
             logger.info(f'Group {state.group_id} training average loss: {round_loss:.3f}')
-            self._log_convergence('Training', state.group_id, rd + 1, state.global_model,
-                                  state.aggr_clients[-1], round_loss)
 
         logger.debug(f'Group {state.group_id} Privacy Cost:{state.privacy_costs}')
         logger.debug(f'Group {state.group_id} Remaining Budget:{state.remaining_budgets}')
@@ -497,7 +461,7 @@ class GroupedFedAvg(FedAvg):
     def fl_train(self):
         if self.num_groups == 1:
             logger.info('One group: using original FedAvg training without grouping pretraining.')
-            return super().fl_train(round_logger=partial(self._log_convergence, 'Training', 0))
+            return super().fl_train()
         started = time.perf_counter()
         self.client_groups = self._make_groups()
         self.pilot_seconds = time.perf_counter() - started
@@ -536,15 +500,16 @@ class GroupedFedAvg(FedAvg):
         log_fusion_diagnostics('Training', self.grouping_method, self.group_states,
                                self.global_model, self.test_dataset, self.config['Trainer'])
 
-    def _continue_group_training(self, state: GroupState) -> bool:
-        rounds = self.config['FL']['recover_rounds']
+    def _continue_group_training(self, state: GroupState, clients_by_round: List[List[int]]) -> bool:
         epochs = self.config['Recover']['args']['local_epochs']
-        if rounds <= 0 or epochs <= 0:
+        if not clients_by_round or epochs <= 0:
             return False
 
+        # Every selected round, including the first, uses fresh local updates.
+        counts = Counter(i for ids in clients_by_round for i in ids)
         dp = self.config['Fed_dp']
         participants = []
-        for client_id in state.client_ids:
+        for client_id, rounds in counts.items():
             client = self.clients_pool[client_id]
             acct = client.acct
             if acct is not None:
@@ -568,25 +533,24 @@ class GroupedFedAvg(FedAvg):
 
         if not participants:
             return False
+        eligible = set(participants)
+        schedule = [[i for i in ids if i in eligible] for ids in clients_by_round]
+        schedule = [ids for ids in schedule if ids]
         logger.info('Group %d recovery training without rollback: clients=%s, rounds=%d, local_epochs=%d',
-                    state.group_id, participants, rounds, epochs)
-        for rd in range(rounds):
+                    state.group_id, participants, len(schedule), epochs)
+        for ids in schedule:
             models = []
-            local_losses = []
-            for client_id in participants:
+            for client_id in ids:
                 client = self.clients_pool[client_id]
                 original_epochs = client.local_epochs
                 client.local_epochs = epochs
                 try:
                     client.receive_global_model(state.global_model)
-                    model, local_loss = client.local_train()
+                    model, _ = client.local_train()
                     models.append(model)
-                    local_losses.append(local_loss)
                 finally:
                     client.local_epochs = original_epochs
             state.global_model = average_weights(state.global_model, models)
-            self._log_convergence('Recovery', state.group_id, rd + 1, state.global_model,
-                                  participants, sum(local_losses) / len(local_losses))
         logger.info('Group %d remaining budgets after recovery training: %s', state.group_id,
                     {i: self.clients_pool[i].remaining_budget for i in participants})
         if state.quarantined:
@@ -604,7 +568,9 @@ class GroupedFedAvg(FedAvg):
                     # Reuse a trained global model only when every attacker was isolated.
                     if all_malicious_isolated:
                         state.global_model = copy.deepcopy(self.global_model)
-                    return self._continue_group_training(state)
+                    # Quarantined clients have no formal history for DIARY selection.
+                    return self._continue_group_training(
+                        state, [benign_ids] * self.config['FL']['recover_rounds'])
             logger.info('Group %d remains quarantined: skipping recovery and final aggregation.',
                         state.group_id)
             return False
@@ -612,9 +578,7 @@ class GroupedFedAvg(FedAvg):
             client_id for client_id in self.malicious_clients
             if client_id in state.client_ids
         ]
-        if not group_malicious_clients:
-            if all_malicious_isolated:
-                return self._continue_group_training(state)
+        if not group_malicious_clients and not all_malicious_isolated:
             logger.info(
                 f'Group {state.group_id} has no malicious client; recovery is skipped.'
             )
@@ -646,14 +610,19 @@ class GroupedFedAvg(FedAvg):
             dp_config=self.config['Fed_dp'],
             attack_config=self.config['Attack'],
         )
-        recover_server.round_logger = partial(self._log_convergence, 'Recovery', state.group_id)
+        if all_malicious_isolated:
+            if self.config['FL']['recover_rounds'] <= 0 or not state.train_losses:
+                return False
+            # Only the selection uses historical weights. Start from the trained group model.
+            recover_server.select_recovery_plan()
+            return self._continue_group_training(state, recover_server.list_select_clients)
         state.global_model = recover_server.recover()
         return True
 
     def fl_recover(self):
         if self.num_groups == 1:
             logger.info('One group: using original DIARY recovery.')
-            return super().fl_recover(round_logger=partial(self._log_convergence, 'Recovery', 0))
+            return super().fl_recover()
         if not self.config['FL']['with_recover']:
             return
 

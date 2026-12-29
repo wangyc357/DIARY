@@ -141,7 +141,7 @@ class FedAvg:
 
         return attack_accuracy
 
-    def fl_train(self, round_logger=None):
+    def fl_train(self):
         MA = []
         BA = []
         for rd in range(self.config['FL']['rounds']):
@@ -200,10 +200,6 @@ class FedAvg:
             logger.info('Training average loss: {:.3f}'.format(round_loss))
             self.train_losses.append(round_loss)
 
-            if round_logger is not None:
-                contributors = self.aggr_clients[-1] if self.aggr_clients else selected_clients
-                round_logger(rd + 1, self.global_model, contributors, round_loss)
-
             if not self.evaluate_each_round and rd != self.config['FL']['rounds'] - 1:
                 continue
 
@@ -227,7 +223,7 @@ class FedAvg:
         logger.debug(f'Privacy Cost:{self.privacy_costs}')
         logger.debug(f'Remaining Budget:{self.remaining_budgets}')
 
-    def fl_recover(self, round_logger=None):
+    def fl_recover(self):
         if self.config['FL']['with_recover']:
             if len(self.aggr_clients) == 0:
                 self.aggr_clients = self.select_info
@@ -253,8 +249,6 @@ class FedAvg:
             )
             if not self.evaluate_each_round:
                 recover_server.evaluate_each_round = False
-            if round_logger is not None:
-                recover_server.round_logger = round_logger
             self.global_model = recover_server.recover()
             if not self.evaluate_each_round:
                 test_accuracy, test_loss = evaluate_model(
