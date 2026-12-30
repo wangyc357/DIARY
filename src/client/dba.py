@@ -75,12 +75,18 @@ class DBA(Client):
         self.step += 1
         self.acct.step(noise_multiplier, self.acct.sample_rate)
 
-    def local_train(self) -> Tuple[torch.nn.Module, float]:
-        # logger.info('DBA Client {} training'.format(self.id))
+    def trigger_index(self) -> int:
         if len(self.adversary_list) < self.trigger_args["trigger_num"]:
-            adversarial_index = random.choice(list(range(self.trigger_args["trigger_num"])))
-        else:
-            adversarial_index = self.adversary_list.index(self.id) % 4
+            return random.choice(list(range(self.trigger_args["trigger_num"])))
+        return self.adversary_list.index(self.id) % 4
+
+    def poison_batch(self, images, labels, adversarial_index: int) -> None:
+        for i in range(min(self.poisoning_per_batch, len(images))):
+            images[i] = add_pixel_pattern(images[i], adversarial_index, self.trigger_args)
+            labels[i] = self.poison_label_swap
+
+    def local_train(self) -> Tuple[torch.nn.Module, float]:
+        adversarial_index = self.trigger_index()
         # copy the global model in the last round
         global_model = dict()
         for key, value in self.model.state_dict().items():
@@ -99,11 +105,7 @@ class DBA(Client):
                 batch_loss = []
                 # poisoning data for each batch
                 for batch_idx, (images, labels) in enumerate(self.train_dl):
-                    for i in range(self.poisoning_per_batch):
-                        if i == len(images):
-                            break
-                        images[i] = add_pixel_pattern(images[i], adversarial_index, self.trigger_args)
-                        labels[i] = self.poison_label_swap
+                    self.poison_batch(images, labels, adversarial_index)
                     images = images.to(self.device)
                     labels = labels.to(self.device)
                     self.optimizer.zero_grad()
@@ -136,11 +138,7 @@ class DBA(Client):
                 self.change_noise()
                 # poisoning data for each batch
                 for batch_idx, (images, labels) in enumerate(self.train_dl):
-                    for i in range(self.poisoning_per_batch):
-                        if i == len(images):
-                            break
-                        images[i] = add_pixel_pattern(images[i], adversarial_index, self.trigger_args)
-                        labels[i] = self.poison_label_swap
+                    self.poison_batch(images, labels, adversarial_index)
                     images = images.to(self.device)
                     labels = labels.to(self.device)
                     self.optimizer.expected_batch_size += len(labels)

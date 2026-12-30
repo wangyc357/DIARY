@@ -123,16 +123,49 @@ class GroupedFedAvg(FedAvg):
             )
         return torch.cat(updates)
 
+    @staticmethod
+    def _train_private_pilot(client: Client) -> None:
+        """Run the same DP optimizer loop for clean and DBA pilot batches."""
+        client.model.train()
+        is_dba = isinstance(client, attacker.DBA)
+        if is_dba:
+            trigger_index = client.trigger_index()
+        for _ in range(client.local_epochs):
+            for data, target in client.train_dl:
+                client.optimizer.zero_grad()
+                if data.size(0):
+                    if is_dba:
+                        client.poison_batch(data, target, trigger_index)
+                    output = client.model(data.to(client.device))
+                    loss = client.loss_function(output, target.to(client.device))
+                    if is_dba:
+                        # DBA's detached distance term contributes no gradient.
+                        loss = (1 - client.stealth_rate) * loss
+                else:
+                    # An empty Poisson draw still takes a noise-only step.
+                    dummy = data.new_zeros((1, *data.shape[1:]), device=client.device)
+                    loss = client.model(dummy).sum() * 0
+                loss.backward()
+                client.optimizer.step()
+
     def _pretrain_updates(self) -> torch.Tensor:
-        """Collect pilot updates with separate accounting for FIND pretraining."""
+        """Collect private updates with a separate pilot accountant per client."""
         pilot_model = copy.deepcopy(self.initial_global_model)
         pilot_clients = []
+        pilot_engines = []
+        pilot_epsilon = float(self.config['FL'].get('grouping_pretrain_epsilon', 1.0))
+        if not np.isfinite(pilot_epsilon) or pilot_epsilon <= 0:
+            raise ValueError('FL.grouping_pretrain_epsilon must be finite and positive')
+        pilot_delta = float(self.config['Fed_dp']['delta'])
+        logger.info('Grouping pilot target per client (including attackers): '
+                    'epsilon=%g, delta=%g over %d rounds',
+                    pilot_epsilon, pilot_delta, self.pretrain_rounds)
         for client_id in range(self.config['FL']['num_clients']):
             list_dps, num_dps = self.client_data_dict[client_id]
             local_model = copy.deepcopy(self.initial_global_model)
             if client_id in self.adversary_list:
                 attack_args = copy.deepcopy(self.config['Attack']['args'])
-                attack_args['with_dp'] = False
+                attack_args['with_dp'] = True
                 pilot_client = getattr(attacker, self.config['Attack']['name'])(
                     client_id, local_model, self.train_dataset, list_dps, num_dps,
                     adversary_list=self.adversary_list, **attack_args,
@@ -142,28 +175,18 @@ class GroupedFedAvg(FedAvg):
                     client_id, local_model, self.train_dataset, list_dps, num_dps,
                     **self.config['Trainer'],
                 )
+            engine = PrivacyEngine(accountant="rdp")
+            pilot_client.model, pilot_client.optimizer, pilot_client.train_dl = engine.make_private_with_epsilon(
+                module=pilot_client.model,
+                optimizer=pilot_client.optimizer,
+                data_loader=pilot_client.train_dl,
+                target_epsilon=pilot_epsilon,
+                target_delta=pilot_delta,
+                epochs=self.pretrain_rounds * pilot_client.local_epochs,
+                max_grad_norm=self.config['Fed_dp']['max_grad_norm'],
+            )
             pilot_clients.append(pilot_client)
-
-        pilot_epsilon = 1.0
-        pilot_delta = float(self.config['Fed_dp']['delta'])
-        private_pilots = {}
-        if self.prefilter_find:
-            for client in pilot_clients:
-                if client.id in self.adversary_list:
-                    continue
-                engine = PrivacyEngine(accountant="rdp")
-                model, optimizer, loader = engine.make_private_with_epsilon(
-                    module=client.model,
-                    optimizer=client.optimizer,
-                    data_loader=client.train_dl,
-                    target_epsilon=pilot_epsilon,
-                    target_delta=pilot_delta,
-                    epochs=self.pretrain_rounds * client.local_epochs,
-                    max_grad_norm=self.config['Fed_dp']['max_grad_norm'],
-                )
-                private_pilots[client.id] = (model, optimizer, loader, engine)
-            logger.info('FIND pilot target per normal client: epsilon=%g, delta=%g over %d rounds',
-                        pilot_epsilon, pilot_delta, self.pretrain_rounds)
+            pilot_engines.append(engine)
 
         vectors = [[] for _ in pilot_clients]
         for rd in range(self.pretrain_rounds):
@@ -172,29 +195,12 @@ class GroupedFedAvg(FedAvg):
             local_models = []
             for client_id, client in enumerate(pilot_clients):
                 client.receive_global_model(pilot_model)
-                if client_id in private_pilots:
-                    model, optimizer, loader, _ = private_pilots[client_id]
-                    model.train()
-                    for _ in range(client.local_epochs):
-                        for data, target in loader:
-                            optimizer.zero_grad()
-                            data, target = data.to(client.device), target.to(client.device)
-                            if data.size(0):
-                                loss = client.loss_function(model(data), target)
-                            else:
-                                # An empty Poisson draw still takes a noise-only step.
-                                dummy = data.new_zeros((1, *data.shape[1:]))
-                                loss = model(dummy).sum() * 0
-                            loss.backward()
-                            optimizer.step()
-                    local_model = client.model
-                else:
-                    local_model, _ = client.local_train()
-                vectors[client_id].append(self._model_update_vector(local_model, pilot_model))
-                local_models.append(local_model)
+                self._train_private_pilot(client)
+                vectors[client_id].append(self._model_update_vector(client.model, pilot_model))
+                local_models.append(client.model)
             pilot_model = average_weights(copy.deepcopy(pilot_model), local_models)
-        for client_id, (_, _, _, engine) in private_pilots.items():
-            logger.info('FIND pilot client %d spent epsilon=%.6f at delta=%g',
+        for client_id, engine in enumerate(pilot_engines):
+            logger.info('Grouping pilot client %d spent epsilon=%.6f at delta=%g',
                         client_id, engine.get_epsilon(pilot_delta), pilot_delta)
         logger.info('Grouping pretraining used isolated clients; '
                     'formal privacy accountants and noise steps are unchanged.')
@@ -294,7 +300,7 @@ class GroupedFedAvg(FedAvg):
             isolated = self._spectral_suspects(update_vectors, all_ids)
             self.provisional_suspects = sorted(isolated)
             self.quarantined_ids = self.provisional_suspects.copy()
-            logger.info('FIND provisional suspects: %s', self.provisional_suspects)
+            logger.info('Spectral provisional suspects: %s', self.provisional_suspects)
             logger.info('Provisional suspect group: %s', self.quarantined_ids)
             false_positives = sorted(set(isolated) - set(self.malicious_clients))
             logger.info('Provisional suspect group false positives (audit only): %d/%d, clients=%s',
@@ -389,7 +395,7 @@ class GroupedFedAvg(FedAvg):
             if self.config['FL']['with_DP']:
                 logger.info(f'group {state.group_id} remaining_budget: {remaining_budgets}')
 
-            if self.grouping_method == 'random' and self.config['FL']['with_defense']:
+            if self.config['FL']['with_defense']:
                 defender = getattr(defense, self.config['Defense']['name'])(
                     **self.config['Defense']['args'],
                     adversary_list=self.adversary_list,
@@ -400,6 +406,9 @@ class GroupedFedAvg(FedAvg):
                     selected_clients,
                 )
                 state.aggr_clients.append(defender.benign_clients)
+                logger.info('Group %d round %d FIND (HDBSCAN) aggregated=%s, excluded=%s',
+                            state.group_id, rd, defender.benign_clients,
+                            sorted(set(selected_clients) - set(defender.benign_clients)))
             else:
                 state.global_model = average_weights(state.global_model, local_models)
                 state.aggr_clients.append(selected_clients)

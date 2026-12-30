@@ -7,9 +7,10 @@ Examples:
     python scripts/run_grouped_diary.py --datasets fmnist --methods noise_aware --dry-run
 
 All methods use the same seed and source configuration for a given trial.
-Random grouping skips pretraining. Both spectral methods use unnoised pilot updates.
-Only noise_aware uses the optional FIND screen before grouping.
-FedCIO aggregates all participating clients without in-group FIND.
+Random grouping skips pretraining. Both spectral methods use private pilot updates
+from all clients with a separate target epsilon of 1 per client.
+Only noise_aware uses the optional spectral screen before grouping.
+All methods use FIND (HDBSCAN) within each active group during formal training.
 Only the final training and recovery models are evaluated.
 With one group, the original FedAvg/DIARY path runs without pilot training.
 """
@@ -78,12 +79,12 @@ def case_config(source: dict, method: str, groups: int, pilot_rounds: int,
                 noise_weight: float, prefilter_find: bool, seed: int) -> dict:
     config = copy.deepcopy(source)
     fl = config["FL"]
+    use_pilot = groups > 1 and method != "random"
     fl.update(name="GroupedFedAvg", grouping_method=method, num_groups=groups,
-              grouping_pretrain_rounds=pilot_rounds if groups > 1 and method != "random" else 0,
+              grouping_pretrain_rounds=pilot_rounds if use_pilot else 0,
+              grouping_pretrain_epsilon=1.0 if use_pilot else 0.0,
               grouping_prefilter_find=groups > 1 and method == "noise_aware" and prefilter_find,
               group_noise_weight=noise_weight)
-    if groups > 1 and method == "fedcio":
-        fl["with_defense"] = False
     config["seed"] = seed
     # The group count comes from FL.num_clients; align the selector for K=1,
     # where training delegates to the original FedAvg implementation.
@@ -115,12 +116,12 @@ def main() -> int:
                         default=DEFAULT_BUDGET_DISTRIBUTION,
                         help="Privacy budget distribution (default: %(default)s)")
     parser.add_argument("--num-groups", type=int, default=3)
-    parser.add_argument("--pilot-rounds", type=int, default=3,
-                        help="Unnoised pilot rounds for spectral methods with multiple groups")
+    parser.add_argument("--pilot-rounds", type=int, default=1,
+                        help="Private pilot rounds sharing epsilon=1 per client (default: %(default)s)")
     parser.add_argument("--noise-weight", type=float, default=0.3,
                         help="Noise similarity weight for noise_aware grouping")
     parser.add_argument("--no-prefilter-find", dest="prefilter_find",
-                        action="store_false", help="Disable FIND before noise_aware grouping")
+                        action="store_false", help="Disable spectral screening before noise_aware grouping")
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--output-dir", type=Path,
                         default=ROOT / "results" / "grouped_diary")
@@ -156,8 +157,9 @@ def main() -> int:
             print(f"{dataset} {method}: groups={args.num_groups}, "
                   f"poison_label_swap={target}, "
                   f"pilot_rounds={case['FL']['grouping_pretrain_rounds']}, "
-                  f"prefilter_FIND={case['FL']['grouping_prefilter_find']}, "
-                  f"training_FIND={case['FL']['with_defense']}, "
+                  f"pilot_epsilon={case['FL']['grouping_pretrain_epsilon']}, "
+                  f"spectral_prefilter={case['FL']['grouping_prefilter_find']}, "
+                  f"training_FIND_HDBSCAN={case['FL']['with_defense']}, "
                   f"training={case['Fed_dp']['noise_config']}, "
                   f"recovery={case['Fed_dp']['new_noise_config']}, "
                   f"budget={case['Fed_dp']['budgets_setting']['name']}, "
