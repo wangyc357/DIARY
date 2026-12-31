@@ -5,8 +5,11 @@ Examples:
     python scripts/run_grouped_diary.py --datasets mnist fmnist --runs 3
     python scripts/run_grouped_diary.py --mnist-target 5 --fmnist-target 2 --dry-run
     python scripts/run_grouped_diary.py --datasets fmnist --methods noise_aware --dry-run
+    python scripts/run_grouped_diary.py --datasets mnist --methods noise_aware --all-targets --runs 3
 
 All methods use the same seed and source configuration for a given trial.
+With --all-targets, repeat each target (0-9) independently using the same seed
+sequence. Each target has its own target_N/batch_* directory for plotting.
 Random grouping skips pretraining. Both spectral methods use private pilot updates
 from all clients with a separate target epsilon of 1 per client.
 Only noise_aware uses the optional spectral screen before grouping.
@@ -108,10 +111,12 @@ def main() -> int:
     parser.add_argument("--datasets", nargs="+", choices=("mnist", "fmnist"),
                         default=("mnist", "fmnist"))
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
-    parser.add_argument("--mnist-target", type=int, choices=range(10), default=MNIST_TARGET,
-                        help="MNIST DBA target digit (default: %(default)s)")
-    parser.add_argument("--fmnist-target", type=int, choices=range(10), default=FMNIST_TARGET,
-                        help="Fashion-MNIST DBA target class (default: %(default)s)")
+    parser.add_argument("--all-targets", action="store_true",
+                        help="Run every DBA target from 0 through 9 for each selected dataset")
+    parser.add_argument("--mnist-target", type=int, choices=range(10),
+                        help=f"MNIST DBA target digit (default: {MNIST_TARGET})")
+    parser.add_argument("--fmnist-target", type=int, choices=range(10),
+                        help=f"Fashion-MNIST DBA target class (default: {FMNIST_TARGET})")
     parser.add_argument("--budget-distribution", choices=BUDGET_DISTRIBUTIONS,
                         default=DEFAULT_BUDGET_DISTRIBUTION,
                         help="Privacy budget distribution (default: %(default)s)")
@@ -122,7 +127,8 @@ def main() -> int:
                         help="Noise similarity weight for noise_aware grouping")
     parser.add_argument("--no-prefilter-find", dest="prefilter_find",
                         action="store_false", help="Disable spectral screening before noise_aware grouping")
-    parser.add_argument("--runs", type=int, default=1)
+    parser.add_argument("--runs", type=int, default=1,
+                        help="Repetitions per dataset, method and target (default: 1)")
     parser.add_argument("--output-dir", type=Path,
                         default=ROOT / "results" / "grouped_diary")
     parser.add_argument("--dry-run", action="store_true")
@@ -135,14 +141,15 @@ def main() -> int:
     if args.num_groups > 1 and args.pilot_rounds == 0 and any(m != "random" for m in args.methods):
         parser.error("Spectral grouping requires at least one pilot round")
 
-    targets = {"mnist": args.mnist_target, "fmnist": args.fmnist_target}
+    if args.all_targets and (args.mnist_target is not None or args.fmnist_target is not None):
+        parser.error("--all-targets cannot be combined with --mnist-target or --fmnist-target")
+    targets = {
+        "mnist": MNIST_TARGET if args.mnist_target is None else args.mnist_target,
+        "fmnist": FMNIST_TARGET if args.fmnist_target is None else args.fmnist_target,
+    }
     sources = {}
     for dataset in args.datasets:
         source = source_config(dataset)
-        target = targets[dataset]
-        if type(target) is not int or not 0 <= target <= 9:
-            parser.error(f"{dataset}: target must be an integer from 0 to 9")
-        source["Attack"]["args"]["poison_label_swap"] = target
         source["Fed_dp"] = apply_budget_distribution(
             source["Fed_dp"], args.budget_distribution, max_epsilon=None
         )
@@ -150,7 +157,16 @@ def main() -> int:
         if not 1 <= args.num_groups <= num_clients // 3:
             parser.error(f"{dataset}: --num-groups must be 1..{num_clients // 3} "
                          "so every group has at least three clients")
-        sources[dataset] = source
+        for target in (range(10) if args.all_targets else [targets[dataset]]):
+            if type(target) is not int or not 0 <= target <= 9:
+                parser.error(f"{dataset}: target must be an integer from 0 to 9")
+            original = copy.deepcopy(source)
+            original["Attack"]["args"]["poison_label_swap"] = target
+            sources[dataset, target] = original
+
+    print(f"Planned cases: {len(sources) * len(args.methods) * args.runs} "
+          f"({args.runs} run(s) per dataset, method and target)", flush=True)
+    for (dataset, target), source in sources.items():
         for method in args.methods:
             case = case_config(source, method, args.num_groups, args.pilot_rounds,
                                args.noise_weight, args.prefilter_find, source["seed"])
@@ -167,12 +183,14 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    batch = args.output_dir.resolve() / ("batch_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
-    batch.mkdir(parents=True, exist_ok=False)
-    summary = batch / "summary.jsonl"
-    for dataset, source in sources.items():
+    output = args.output_dir.resolve()
+    batch_name = "batch_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    for (dataset, target), source in sources.items():
+        parent = output / f"target_{target}" if args.all_targets else output
+        batch = parent / batch_name
+        summary = batch / "summary.jsonl"
         dataset_dir = batch / dataset
-        dataset_dir.mkdir()
+        dataset_dir.mkdir(parents=True)
         snapshot = dataset_dir / "source_config.yaml"
         write_yaml(snapshot, source)
         log_dir = ROOT / "logs" / dataset
@@ -186,34 +204,39 @@ def main() -> int:
                 case_dir = dataset_dir / f"run_{run}" / method
                 case_dir.mkdir(parents=True)
                 config_path = case_dir / "config.yaml"
-                console_path = case_dir / "console.log"
+                label = f"target{target}_run{run}"
+                console_path = case_dir / f"console_{label}.log"
                 write_yaml(config_path, case)
                 budget_name = case["Fed_dp"]["budgets_setting"]["name"]
-                log_prefix = f"DIARY_DIPLN_{method}_K{args.num_groups}_{budget_name}_"
-                before = set(log_dir.glob(f"{log_prefix}*.log"))
-                print(f"[{dataset} {run}/{args.runs} {method}] running", flush=True)
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                log_name = (f"DIARY_DIPLN_{method}_K{args.num_groups}_{budget_name}_"
+                            f"{label}_{timestamp}.log")
+                log_path = log_dir / log_name
+                progress = f"[{dataset} target={target} {run}/{args.runs} {method}]"
+                print(f"{progress} running", flush=True)
                 with console_path.open("w", encoding="utf-8") as console:
                     result = subprocess.run(
-                        [sys.executable, "main.py", "--config", str(config_path)],
+                        [sys.executable, "main.py", "--config", str(config_path),
+                         "--log-name", log_name],
                         cwd=ROOT, stdout=console, stderr=subprocess.STDOUT, check=False,
                     )
-                created = sorted(set(log_dir.glob(f"{log_prefix}*.log")) - before)
                 saved = []
-                for path in created:
-                    destination = case_dir / path.name
-                    shutil.copy2(path, destination)
+                if log_path.is_file():
+                    destination = case_dir / log_name
+                    shutil.copy2(log_path, destination)
                     saved.append(str(destination))
                 with summary.open("a", encoding="utf-8") as stream:
                     stream.write(json.dumps({"dataset": dataset, "run": run,
                                              "method": method, "num_groups": args.num_groups,
-                                             "poison_label_swap": case["Attack"]["args"]["poison_label_swap"],
+                                             "poison_label_swap": target, "seed": case["seed"],
+                                             "console": str(console_path),
                                              "config": str(config_path), "logs": saved,
                                              "exit_code": result.returncode}) + "\n")
                 if result.returncode or not saved:
                     print(f"Case failed; see {console_path}", file=sys.stderr)
                     return result.returncode or 1
-                print(f"[{dataset} {run}/{args.runs} {method}] saved {saved}", flush=True)
-    print(f"Finished. Summary: {summary}")
+                print(f"{progress} saved {saved}", flush=True)
+        print(f"Finished {dataset} target={target}. Summary: {summary}", flush=True)
     return 0
 
 

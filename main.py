@@ -14,7 +14,10 @@ from src.utils import parse_yaml, setup_logger
 # get the config file path
 parser = argparse.ArgumentParser()
 parser.add_argument('--config', type=str, default='config/test/fmnist.yaml', help='the path of config file')
+parser.add_argument('--log-name', help='Optional unique .log filename under the dataset log directory')
 args = parser.parse_args()
+if args.log_name is not None and not re.fullmatch(r'[A-Za-z0-9_-]+\.log', args.log_name):
+    parser.error('--log-name must be a simple .log filename')
 
 # load the config file
 config = parse_yaml(args.config)
@@ -25,8 +28,7 @@ if config['FL']['name'] == 'GroupedFedAvg' and config.get('seed') is not None:
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(config['seed'])
 log_file_path = os.path.join('./logs', config['Dataset']['name'])
-if not os.path.exists(log_file_path):
-    os.makedirs(log_file_path)
+os.makedirs(log_file_path, exist_ok=True)
 recover_name = config['Recover']['name'] if config['FL']['with_recover'] else 'NoRecovery'
 if config['FL']['with_DP']:
     noise_name = config['Fed_dp']['noise_config']['type']
@@ -44,9 +46,14 @@ safe_budget_name = re.sub(r'[^A-Za-z0-9_-]+', '_', str(budget_name)).strip('_') 
 if config['FL']['name'] == 'GroupedFedAvg':
     noise_name += (f"_{config['FL']['grouping_method']}"
                    f"_K{config['FL']['num_groups']}")
-logger = setup_logger(os.path.join(
-    log_file_path, f'{recover_name}_{noise_name}_{safe_budget_name}_{timestamp}.log'
-))
+log_name = args.log_name or f'{recover_name}_{noise_name}_{safe_budget_name}_{timestamp}.log'
+log_path = os.path.join(log_file_path, log_name)
+if args.log_name and os.path.exists(log_path):
+    parser.error(f'Log already exists: {log_path}')
+logger = setup_logger(log_path)
+if config['FL']['name'] == 'GroupedFedAvg' and config['FL']['with_attack']:
+    logger.info('DBA poison_label_swap=%d, seed=%s',
+                config['Attack']['args']['poison_label_swap'], config.get('seed'))
 if budget_setting is not None:
     logger.info('Privacy budget distribution: %s; args: %s; min_epsilon: %s; max_epsilon: %s',
                 budget_name, budget_setting['args'], budget_setting['min_epsilon'],
